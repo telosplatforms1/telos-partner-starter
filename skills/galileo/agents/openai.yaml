@@ -1,0 +1,3 @@
+interface:
+  display_name: "Galileo"
+  short_description: "Build with Telos or migrate OpenAI/Anthropic chat"

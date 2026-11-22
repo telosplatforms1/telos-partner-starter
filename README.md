@@ -1,6 +1,18 @@
 # Telos Skills
 
-One install provides two focused Agent Skills:
+## Galileo
+
+[Galileo](skills/galileo/SKILL.md) helps you build with the Telos APIs or migrate an existing app. It includes the [Telos developer guides](skills/galileo/references/docs/index.md) and [per-turn memory guidance](skills/galileo/references/chat-and-context.md#inference-api-keep-the-apps-model-loop).
+
+```sh
+npx skills add telosplatforms1/telos-partner-starter --skill galileo
+```
+
+In Codex, invoke it with `$galileo`.
+
+## Bundled skills
+
+The existing ZIP and harness installer provide two skills:
 
 - **build-with-telos** helps developers build apps with Telos authentication, the Assistant and Inference APIs, connected context, and the Telos UI kit, or migrate existing model calls.
 - **telos-harness** helps people connect and use Telos in coding agents: model selection, connected tools, account recovery, optional memory setup, and troubleshooting. It includes focused guidance for Hermes, OpenCode, Pi, Claude Code, OpenClaw, Codex, and Aider.
