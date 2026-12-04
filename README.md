@@ -17,6 +17,12 @@ The existing ZIP and harness installer provide two skills:
 - **build-with-telos** helps developers build apps with Telos authentication, the Assistant and Inference APIs, connected context, and the Telos UI kit, or migrate existing model calls.
 - **telos-harness** helps people connect and use Telos in coding agents: model selection, connected tools, account recovery, optional memory setup, and troubleshooting. It includes focused guidance for Hermes, OpenCode, Pi, Claude Code, OpenClaw, Codex, and Aider.
 
+For questions about GPU sizing, performance, and pricing, install the [build-with-telos skill](skills/build-with-telos/references/dedicated-gpus.md) in your project.
+
+```sh
+npx skills add telosplatforms1/telos-partner-starter --skill build-with-telos
+```
+
 ## Install both with one command
 
 Run this from your project with Node.js 22.20 or newer and npm available:

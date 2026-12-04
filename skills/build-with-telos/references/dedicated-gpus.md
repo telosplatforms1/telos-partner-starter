@@ -1,0 +1,14 @@
+# Dedicated GPUs
+
+Answer the question in a few sentences. Lead with the configuration, cost, or operational detail the user asked for. State the assumption that most affects the answer and ask for missing details only when they would change it.
+
+| User question | How to answer |
+|---|---|
+| Which GPU fits my model? | For inference, start with the minimum GPU count and memory per model replica in the [Telos sizing guide](https://telosplatforms.com/products/gpus#gpu-sizing). State the model and precision assumed. Longer prompts and simultaneous requests also consume GPU memory. For an unlisted model or a training job, ask for the workload and its measured memory requirement or hardware profile. |
+| How many users can it handle? | Ask how many requests overlap at peak and how quickly the first token and the full answer must arrive. Use a benchmark with representative prompt and output lengths at that concurrency. Without one, describe the hardware estimate as a starting point for one replica. |
+| What will it cost? | Look up the GPU, count and currency in the [public rental catalogue](https://app.telosplatforms.com/api/public/gpu-pricing). Multiply the **whole configuration's** hourly rate by the hours it will run. Compare with a listed monthly term, identify starting prices, and show any setup charge separately. Taxes and extras are excluded. |
+| Should I rent, buy, or use the API? | Compare the same model and workload over the same period. For the API, price expected input and output tokens using the [model catalogue](docs/guides/model-catalog-api.md). For ownership, compare the purchase quote over the planned lifetime plus power, hosting and operations. The [purchase form](https://telosplatforms.com/products/gpus#buy-gpus) asks for hardware, quantity, destination and timeline. |
+| Can I get it in my region by Friday? | A rental quote is a budget estimate. Ask for location, GPU count and start date, then direct the user to Telos for order-time confirmation of stock and terms. [Dedicated GPUs](https://telosplatforms.com/products/gpus) |
+| How do I connect, and what survives a stop? | Use the rental's handoff instructions for access, images, persistent volumes, and charges while stopped. If those terms are missing, identify the specific item to confirm before stopping or deleting the instance. For a **Telos sandbox**, use the separate [sandbox guide](docs/guides/sandboxes.md). |
+
+For a tailored inference estimate, use the quote tool advertised by the Telos MCP endpoint at `/v1/quotes/mcp` when connected with `gpu-quotes:read`. Supply known details using its schema and group its follow-up questions into one reply. Report the returned GPU count, billing period, currency, estimated monthly charge, and any capacity caveat. If a matching rate is unavailable, say which configuration or term needs a quote.

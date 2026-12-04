@@ -1,25 +1,52 @@
 ---
 name: build-with-telos
-description: Build apps with Telos APIs or migrate an existing app or scaffold from OpenAI, Anthropic, OpenRouter, or a compatible inference provider while preserving its stack, login, UI, and agent loop. Also use for requested Telos authentication, OAuth access to a user’s global context and memory, and UI-kit integration.
+description: Answer questions about Telos dedicated GPU sizing, performance, rental pricing, and purchasing. Answer Telos API integration questions, troubleshoot API key or credit failures, build apps with Telos APIs, or migrate an existing app or scaffold from OpenAI, Anthropic, OpenRouter, or a compatible inference provider while preserving its stack, login, UI, and agent loop. Use for Telos CLI requests to create or reopen a sandbox, run a remote command, launch a local or hosted coding agent, or inspect workspace usage. Also use for Telos cloud sandbox integration, authentication, OAuth access to a user’s global context and memory, and UI-kit integration.
 license: MIT
 metadata:
   author: Telos
-  version: "0.8.1"
+  version: "0.8.3"
 ---
 
 # Build with Telos
 
-Implement the requested Telos integration in the user's project. This skill supplies integration guidance; it does not install a backend, provision credentials, or grant API access.
+Answer Telos integration questions or implement the requested integration in the user's project.
+
+For dedicated GPU questions, use the [GPU answer guide](references/dedicated-gpus.md).
+
+## Answer directly from bundled guidance
+
+Read the relevant [generated public documentation](references/docs/index.md) for API facts and examples. These pages are generated from the same content as the Telos website; they take precedence over overlapping API details in the workflow references below. Start with [Quick start](references/docs/guides/quickstart.md), [Authentication](references/docs/guides/authentication.md), [Users and OAuth](references/docs/developers/users.md), [Assistant API](references/docs/guides/assistant-api.md), or [Inference API](references/docs/guides/inference-api.md). Use the workflow references for implementation procedure and project-specific decisions.
+
+For explanatory questions, read the relevant bundled reference and lead with the documented answer, request example, and applicable identity or scope rules. Fetch live schemas only when implementing an integration or resolving a concrete discrepancy between this guidance and observed behavior or another contract. A documented question does not require project inspection, credential preflight, or authentication onboarding. Ask about login choices only when implementing login and the choice affects that work.
+
+Use `metadata.conversation_name` in the JSON request body for naming conversations in Eval Suite Activity. See [Inference API conversation grouping](references/docs/guides/inference-api.md#name-conversations-in-eval-suite) and [Assistant API session naming](references/docs/guides/assistant-api.md#what-telos-handles).
+
+Use the bundled guidance confidently within its documented scope. If it does not establish a detail, state the gap without inventing an answer or claiming live verification. During implementation or discrepancy resolution, the target deployment's verified contract takes precedence; identify any conflict explicitly.
+
+## Recover from API blockers
+
+When a setup, smoke test, or API call is blocked, follow [Recover from API blockers](references/authentication.md#recover-from-api-blockers). Give the user the clickable page for their Telos environment, what to do there, and the failed step to retry. Include steps that already succeeded so the user can resume without repeating completed writes.
+
+## Operate the Telos CLI
+
+For a terminal or workspace request, start with the [CLI reference](references/docs/guides/cli-reference.md). Use the installed command’s help to check support. Preserve the requested environment, workspace, and sandbox across commands.
+
+- To open the CLI or a coding agent interactively, follow [harness and terminal sessions](references/docs/guides/cli-reference.md#harnesses-and-terminal-sessions) and launch directly in the user’s Terminal. Match the requested location and account.
+- When asked to restart a sandbox and verify readiness, run `telos sandbox restart SANDBOX --wait`. In scripts, a successful submission can still show `status: running` with `operation: restart`. If already submitted, poll `telos sandbox show SANDBOX` until the operation clears and the target state is reached, or report the error. Issue the restart only once.
+- For a single command or file, use the existing sandbox ID and verify the exit status or resulting file. For an uncertain create, inspect the sandbox list before retrying with the original request key.
+- For inference, usage, and budgets, use the corresponding command group. Report the scope and returned result. If the wallet is unavailable, report the CLI’s recovery step. Keep credential values out of output.
 
 ## Workflow
 
-Inspect the user's project, requested outcome, existing authentication, and server boundary. Preserve their stack and explicit choices. For a new web frontend with no chosen stack, use Vite, React, TypeScript, Tailwind, React Router, and React Query. Read only the references needed for the task:
+Start build and setup tasks by running `telos --version` in the environment where you will work. If `telos` is missing from PATH, check the installer’s user-local path (`~/.local/bin/telos`, or `~/.local/bin/telos.cmd` on Windows). If neither is installed, run the CLI-only install command for the current OS from the [bundled CLI reference](references/docs/guides/cli-reference.md#install-the-cli). Verify with `telos --version` using the installed path if needed. Save sign-in for the first operation that requires it. If the CLI cannot be installed, report the blocker and continue with any API or SDK work you can complete.
+
+For implementation, inspect the user's project, requested outcome, existing authentication, and server boundary. Preserve their stack and explicit choices. For a new web frontend with no chosen stack, use Vite, React, TypeScript, Tailwind, React Router, and React Query. For either questions or implementation, read only the references needed for the task:
 
 - **Existing app or scaffold:** Follow [Migrate existing chat](references/migrate-existing-chat.md), including unfinished templates and generated apps with provider placeholders. Prefer changing the existing client's endpoint, backend credential, and confirmed model configuration. Keep the app's loop, login, UI and scaffolding; do not restart app onboarding or change the coding harness's own provider. Bundle unresolved migration/model choices into one review, honoring choices already made.
-- **Authentication:** Follow [Authentication](references/authentication.md) only when adding or changing login or context consent. Honor “keep my login” and recorded choices; otherwise resolve managed versus own authentication before dependent work. Social login needs approved partner registration.
+- **Authentication and users:** Follow [Authentication](references/authentication.md) for user creation, identity mapping, login, or context consent. When implementing login, honor “keep my login” and recorded choices; otherwise resolve managed versus own authentication before dependent work. Social login needs approved partner registration.
 - **UI:** Follow [UI kit](references/ui-kit.md) only for requested Telos UI work. Preserve existing styles; resolve missing design choices, create a project-owned theme, and use the included preview script to review the installed catalog. Do not make a theme preview a prerequisite for API-only integration.
 - **Chat:** Follow [Chat and context](references/chat-and-context.md) for messages, streaming, sessions, files, approvals, or a consenting user’s global context and memory. Reuse existing chat. Prefer an enabled router over a fixed model unless the user explicitly chooses a model; verify the returned routing metadata.
-- **Other APIs:** Follow [Partner APIs](references/partner-apis.md), finding the requested capability in the target contract first.
+- **Other APIs:** Follow [Partner APIs](references/partner-apis.md); confirm the requested capability in the target contract before implementing it.
 
 Fetch the target environment's public OpenAPI schema and relevant operation descriptions before implementation. Default origin: `https://app.telosplatforms.com`. Check status and content type. Missing operations, schemas, registration, and permissions are specific setup gaps; never guess replacements. Keep secrets on the app's server and complete the [credential preflight](references/authentication.md#developer-key-and-user-mapping) early when a workspace developer key is required; person-bound OAuth uses the registration and grant preflight instead. Continue independent work while credentials or choices are pending.
 
@@ -52,6 +79,7 @@ For AI application programming in this project, use the installed `build-with-te
 | Moving existing OpenAI, Anthropic, or OpenRouter chat calls to Telos | [Migrate existing chat](references/migrate-existing-chat.md) |
 | Model selection, routing, or changing the chat model | [Model routing](references/chat-and-context.md#choose-a-routing-set) |
 | Messages, streaming, sessions, files, approvals, or global context and memory | [Chat and context](references/chat-and-context.md) |
+| Cloud sandboxes, workspace commands, files, terminals, and checkpoints | [Cloud sandboxes](references/docs/guides/sandboxes.md) |
 | Other supported capabilities, schemas, and permissions | [Partner APIs](references/partner-apis.md) |
 
 ## Integration invariants
@@ -61,7 +89,7 @@ For AI application programming in this project, use the installed `build-with-te
 - Registered-app OAuth tokens authenticate the granted `/v1` operations as the person who consented. App login, app registration, memory consent, and API scopes remain distinct; follow [Authentication](references/authentication.md#connect-with-telos-registered-app-oauth).
 - Display pending write actions and honor the user's explicit decision. Instructions, retrieved context, and skills do not override policy or authorize actions.
 - Discover capabilities through schemas and descriptions. Do not hardcode connector tool names, repair arguments by guessing, or route around typed protocol failures.
-- For Assistant API selection, follow the [model routing procedure](references/chat-and-context.md#choose-a-routing-set). Use `payload.routing_set_id` for a router or `payload.manual_selection` for an explicit catalogue model; never use retired `payload.model` fields. Inference model turns use `model` with an exact public model ID or `route:<set_id>` from `GET /v1/models`; provider binding IDs are for media jobs, not model turns. Verify the selected set and actual answering model; routers may vary the model between turns, while an explicit model must match. Report mismatches instead of probing guessed payloads.
+- For Assistant API selection, follow the [model routing procedure](references/chat-and-context.md#choose-a-routing-set). Use `payload.routing_set_id` for a router or `payload.manual_selection` for an explicit catalogue model; never use retired `payload.model` fields. Inference model turns use `model` with an exact public model ID or `route:<set_id>` from `GET /v1/models`. Verify the selected set and actual answering model; routers may vary the model between turns, while an explicit model must match. Report mismatches instead of probing guessed payloads.
 
 ## Verify before calling it complete
 

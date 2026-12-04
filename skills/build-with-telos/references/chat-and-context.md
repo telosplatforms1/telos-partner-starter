@@ -2,7 +2,7 @@
 
 The Assistant API is the variant of the Telos API where Telos runs the harness: it builds the prompt from the agent, memory, and connected context, runs permitted tools with approvals, and stores the session. (It was called ChatKit before API version 3.0.0.) To keep an existing agent loop and only route its model calls through Telos, use the Inference API instead; see [Migrate existing chat](migrate-existing-chat.md).
 
-Use the target deployment's [Assistant API schema](https://app.telosplatforms.com/api/public/openapi/assistant.json) and [chat guide](https://app.telosplatforms.com/developers/chat). Choose the [authentication and identity path](authentication.md) before Assistant API calls: a workspace key plus app-user mapping, or the person’s registered-app OAuth grant. The selection guidance below also applies to Inference API integrations and migrations.
+Answer documented chat and context questions from this reference. For implementation or discrepancy resolution, use the target deployment's [Assistant API schema](https://app.telosplatforms.com/api/public/openapi/assistant.json) and [chat guide](https://app.telosplatforms.com/developers/chat). Choose the [authentication and identity path](authentication.md) before Assistant API calls: a workspace key plus app-user mapping, or the person’s registered-app OAuth grant. The selection guidance below also applies to Inference API integrations and migrations.
 
 ## Choose a routing set
 
@@ -21,7 +21,7 @@ These are selection guidance, not an availability list or fixed price/performanc
 
 | API | Discover and configure the choice |
 |---|---|
-| **Inference API**, including OpenAI/OpenRouter and Anthropic client migrations | Read authenticated `GET /v1/models`; recommend an available `route:<set_id>` entry using its returned `display_name` and documented policy. Put that exact ID in the existing server-side model setting and send it as request `model`. For example, use `route:orbit` only if discovery actually returns it. The concrete model used is reported in `X-Telos-Model`; preserve routing/decision metadata where documented. |
+| **Inference API**, including OpenAI/OpenRouter and Anthropic client migrations | Read authenticated `GET /v1/models`; recommend an available `route:<set_id>` entry using its returned `display_name` and documented policy. Put that exact ID in the existing server-side model setting and send it as request `model`. For example, use `route:orbit` only if discovery actually returns it. To pin one of a router's use cases, use its discovered `route:<profile_id>` entry instead. The concrete model used is reported in the response `model` field and `X-Telos-Model`; preserve routing/decision metadata where documented. |
 | **Assistant API** | Read enabled set/profile IDs from the workspace's model-routing configuration through documented access, or obtain them from its administrator if partner APIs do not expose it. Send the verified set ID as `payload.routing_set_id`, without the Inference API's `route:` prefix. Omit `routing_profile_id` to let Telos choose the use case, and leave effort unspecified unless explicitly requested. Do not send `manual_selection` alongside routing fields. |
 
 For a new app with no explicit selection, use the verified enabled balanced router and state its ID and rationale; do not begin with a model-versus-router questionnaire. Ask one focused question only if the available policies leave the priority or selection ambiguous. For migrations, include the router recommendation in the single call-site/model review: retaining an old provider's model string is not an explicit request to pin that model after migration, but switching to routing still needs the user's agreement. Honor a previously selected router or an explicit fixed-model requirement without repeating selection. If no suitable router is enabled, report that setup gap and ask whether to have an administrator enable one or use a verified fixed model; never silently fall back, enable a policy, or select another provider. A developer key does not authorize app-session settings access.
@@ -32,7 +32,7 @@ The following fields apply specifically to the Assistant API:
 |---|---|
 | `routing_set_id` | An enabled company set. Omitted: the explicit profile's set, else the company default; with neither, the request fails with `routing_set_required`. |
 | `routing_profile_id` | Optional: pin one enabled profile in that set. Omit it to let Jev choose the use case. |
-| `manual_selection` | Instead of a router: `{model_id, provider?}` with an exact readable public catalog model ID verified in the workspace's routing configuration. Send it without `routing_set_id` or `routing_profile_id`. Internal IDs and media provider binding IDs are not public model IDs. |
+| `manual_selection` | Instead of a router: `{model_id}` with an exact readable public catalog model ID verified in the workspace's routing configuration. Send it without `routing_set_id` or `routing_profile_id`. Internal `mdl_*` IDs are not public model IDs. |
 | `reasoning_effort` | Optional `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`, or a positive integer budget. Discover the selected model's supported levels/range. Omitted: request `none` for an explicit model, or let the router choose. An unsupported preference resolves to the capability's upper midpoint, or is omitted when effort is not configurable; do not assume `medium`. Verify the effective effort in `model_routing`. |
 
 The former top-level `provider`, `model`, and `model_key` fields are retired and return HTTP 422 with `retired_model_selection`; choose a model with `manual_selection` instead. Other typed failures: `routing_set_unconfigured` (disabled or empty set), `routing_profile_unavailable` (profile outside the set), `routing_selection_conflict` (both a router and a model), `manual_selection_unavailable` (model not runnable). Telos never substitutes another model after a routing failure, so report the typed error instead of trying other payload shapes.
@@ -125,9 +125,23 @@ Use the same connection for continuation, files and session reads. Only sessions
 
 ### Inference API: keep the app's model loop
 
-Use the person's grant with `inference:write` as the existing SDK's backend API key. Discover `GET /v1/models` with that connection and retain the app's prompt/history/tool loop. Normal turns through `/v1/messages`, `/v1/chat/completions` or `/v1/responses` retrieve relevant saved context automatically when memory is enabled. No separate context-search call, snippet picker or `payload.context` bridge is required.
+Use the person's grant with `inference:write` as the existing SDK's backend API key. Discover `GET /v1/models` with that connection and retain the app's prompt/history/tool loop. Turns through `/v1/messages`, `/v1/chat/completions`, or `/v1/responses` can retrieve relevant saved context when the request opts in and the key or grant allows memory. No separate context-search call, snippet picker or `payload.context` bridge is required.
 
-For example, save a normal OpenAI chat request as `inference.json` with a verified `model` and `messages`, then call:
+Check the target deployment’s public Inference schema for the top-level `memory_enabled` request field. On November 22, 2026, the production schema at `app.telosplatforms.com` omitted this field from all three model-turn request types. On a deployment that omits it, verify memory behavior before relying on per-turn control, especially when a user opts out.
+
+On deployments with per-turn control, set `memory_enabled` to `true` on each turn that should use saved context. With the OpenAI Python SDK, pass `extra_body={"memory_enabled": True}`. Omitting the field or sending `false` skips retrieval and learning and returns `disabled` for both memory headers. The key or grant must also permit memory.
+
+For an opted-in Chat Completions turn, save this as `inference.json`, substituting a model ID returned by the target deployment:
+
+```json
+{
+  "model": "<verified-model-id>",
+  "messages": [{"role": "user", "content": "Draft an update using my saved preferences."}],
+  "memory_enabled": true
+}
+```
+
+Send it through the app’s server:
 
 ```sh
 curl --fail-with-body --include "$TELOS_API_URL/v1/chat/completions" \
@@ -139,7 +153,7 @@ Read `X-Telos-Context` (`applied`, `empty`, `disabled`, `degraded`) and `X-Telos
 
 ### Consent, learning and verification
 
-The consent screen records `memory_enabled`. Inference retrieval and learning honor the current key setting: disabled memory skips both and retains existing memories. Ordinary app grants use `memory_learning_source=api`, so Telos can learn useful context from API conversations. A grant including `memory:sync` uses `harness_sync`: it still retrieves context when enabled, but API conversation learning is disabled; separately authorized harness-file sync supplies memories. Do not request sync merely to read existing memory or upload local files for ordinary app setup.
+The consent screen records `memory_enabled`. Inference retrieval and learning honor the current key setting: disabled memory skips both and retains existing memories. Ordinary app grants use `memory_learning_source=api`, so Telos can learn useful context from API conversations. A grant including `memory:sync` uses `harness_sync`: it retrieves context on opted-in turns when the grant permits memory, and API conversation learning is disabled; separately authorized harness-file sync supplies memories. Do not request sync merely to read existing memory or upload local files for ordinary app setup.
 
 Assistant turns use Telos's agent/context pipeline. The Inference memory switch and headers alone do not establish that an Assistant turn excludes profile or saved context. Verify the requested surface's disabled-memory behavior before promising that opt-out; report a contract/behavior gap if it is not enforced. The OAuth token response and `/v1/me` do not expose the memory choice, so do not synthesize it in app connection metadata.
 

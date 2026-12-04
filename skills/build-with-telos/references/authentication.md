@@ -1,8 +1,8 @@
 # Authentication and identity
 
-Read the target deployment's [auth schema](https://app.telosplatforms.com/api/public/openapi/auth.json) and [users schema](https://app.telosplatforms.com/api/public/openapi/users.json). [API authentication](https://app.telosplatforms.com/docs/authentication) explains credential setup. Substitute the configured API origin for other environments.
+Answer user-creation and identity questions from the guidance below. When implementing or resolving a discrepancy, read the target deployment's [auth schema](https://app.telosplatforms.com/api/public/openapi/auth.json) and [users schema](https://app.telosplatforms.com/api/public/openapi/users.json). [API authentication](https://app.telosplatforms.com/docs/authentication) explains credential setup. Substitute the configured API origin for other environments.
 
-## Ask which authentication approach to implement
+## Choose authentication when implementing login
 
 When adding login and the authentication approach is unresolved, ask:
 
@@ -36,7 +36,7 @@ Your app also has an authenticated session, established by managed signup/login 
 
 Before presenting working email/password signup/login or another developer-key integration, check configuration in the actual backend runtime without printing secret values. Social login uses the Auth0 registration described below; it also needs this developer-key preflight when mapping users for the Assistant API or another workspace API. A frontend-only project needs server routes or functions for secret-bearing calls, implemented in its chosen backend language. An `.env.example`, frontend dev server, or passing build does not establish that the backend has credentials.
 
-If the key is missing, explicitly share a clickable [Create a Telos API key](https://app.telosplatforms.com/developer/api-keys) link in your message to the developer; use the configured Telos origin for other environments. Explain that they should sign in with their Telos developer account, select the intended workspace, and create a key with the required scopes. This is the app builder's backend credential; people signing up for the app do not need their own API keys. Have the developer store it as `TELOS_API_KEY` through the project's private server configuration. State the exact local configuration path or deployment secret setting and required scopes beside the link; never ask for the value in chat. Key management requires a developer session, not the key being managed. Continue independent implementation while configuration is pending, but report authentication as **awaiting configuration**, not complete.
+If the key is missing or rejected, follow [Recover from API blockers](#recover-from-api-blockers). This is the app builder's backend credential. Continue independent implementation and report authentication as **awaiting configuration** until verified.
 
 Wire the backend's environment loader or secret injection into its actual start command. For a Vite app, loading frontend environment variables does not configure a separate backend process. Create any required app-session secret securely in private configuration, preserve existing secrets, keep local secret files ignored by Git, and restart/reload the backend after configuration changes. Recheck presence from that runtime, not just from the assistant's shell.
 
@@ -68,7 +68,22 @@ curl --fail-with-body "$TELOS_API_URL/api/users" \
   -H "Content-Type: application/json" --data-binary @user.json
 ```
 
-Keep returned `external_user_id` and `telos_user_id` in the server mapping. Pass the external ID on subsequent developer-key requests after verifying app access and workspace membership. Email is a changeable attribute, not a linking key. Current external IDs permit letters, digits, `.`, `_`, `:`, `@`, and `-`; use an opaque persisted app ID if the login provider's subject contains unsupported characters.
+Keep returned `external_user_id` and `telos_user_id` in the server mapping. Pass the external ID on subsequent Assistant API requests with the workspace key after verifying app access and workspace membership. Where the Inference schema supports `external_user_id`, an app server key can select the provisioned app user's memory by sending the ID derived from the verified session. Without that selector the key acts for its owner. For linked personal Telos accounts, use the person's OAuth grant and omit the selector. See [Inference memory](docs/guides/inference-api.md). Email is a changeable attribute, not a linking key. Current external IDs permit letters, digits, `.`, `_`, `:`, `@`, and `-`; use an opaque persisted app ID if the login provider's subject contains unsupported characters.
+
+## Recover from API blockers
+
+Use the API error code or terminal stream event when available. Give recovery links on the matching Telos app origin, which can differ from the API host. Use the production links below for the default environment.
+
+- **Missing, expired, revoked, or rejected key:** Link to [Telos API keys](https://app.telosplatforms.com/platform/api-keys). Name the workspace, the scopes the failed operation requires, and the private server setting the app reads, usually `TELOS_API_KEY`. For `401`, check the credential and API origin. For `insufficient_scope`, first check whether the current key can be updated or the authenticated account needs access. A generic `403` can also indicate a workspace or role restriction.
+- **Credit or billing failure:** For `credits_exhausted` or an Assistant run that ends with an out-of-credits error, link to [Telos Billing and payments](https://app.telosplatforms.com/platform/billing). Ask the user to open Billing for the account and workspace charged by the request and add credits. If Billing requires a workspace admin, ask an admin to review it. Use the same link for `billing_required` or `billing_verification_unavailable`, and give the next step for the reported issue. For a workspace usage limit or an upstream provider billing error, follow that reported cause before suggesting a top-up. A successful key check or user creation can coexist with a failed model turn. After billing is resolved, resume from the failed call where possible.
+
+For a developer-key integration, offer browser sign-in and automatic setup when the Telos CLI supports it and the project's private secret destination is known. After the developer authorizes key creation and saving it for this project:
+
+1. Use [Telos CLI account login](docs/guides/cli-reference.md#account-and-workspace) with `--scope workspace:keys:manage` in a terminal the developer can use. Keep `TELOS_API_KEY` out of the CLI subprocess environment for account login and key management so the CLI uses the browser grant. Confirm the identity and workspace with `telos account status` and use the verified workspace ID with `--workspace` for key creation. Use the configured `--base-url` and `--app-url` for a non-default deployment.
+2. Run `telos --json keys create --input -` with a project-specific name and the minimum required API scopes. Capture the JSON in a subprocess and pass its once-returned `secret` directly to the project's private secret store or ignored server environment file. Preserve other settings and replace an existing value only with authorization. Keep the response out of tool output, terminal logs, and chat. If the creation outcome is uncertain, check the key list before retrying.
+3. Reload the affected server or script configuration. Verify workspace and scopes with `GET /v1/me` using the actual runtime credential and report only the verification result. Resume the authorized check from the failed step.
+
+If browser authorization or private secret injection is unavailable, direct the developer to sign in at the API keys link, select the intended workspace, create or update a scoped key, and configure it privately. Give the exact secret setting and scope list. For a registered app's per-user OAuth grant, use the [registered-app consent flow](#connect-with-telos-registered-app-oauth).
 
 ## Managed Google and Microsoft login
 
