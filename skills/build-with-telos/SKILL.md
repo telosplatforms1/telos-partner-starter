@@ -21,6 +21,14 @@ For a request to deploy the user’s code, use [Deployments](references/docs/gui
 2. Run `telos deploy --json` in that folder. Use --project for an explicit target, --health-path for a service that needs one, or --output-dir for a custom static build. Only enable --public when public service access was requested. Respect the selected workspace and preserve private links as credentials.
 3. Report the URL and visibility from an active deployment. If a job is pending or fails, inspect its logs_command with the returned IDs before resubmitting. A private link lasts 30 minutes. For a linked repository use `telos deploy now --project PROJECT_ID` instead.
 
+### Deploy a linked app and review a release
+
+Run `telos deploy . --dry-run --json` from the root of one Vite app and one FastAPI service, or a Next.js app. Inspect the source list, exposure, example usage estimate and environment names. Keep database access on the server. Use /api for FastAPI calls. Add --postgres only when provisioning is authorized. Use --resume with identical inputs after a disconnect. Use --staging for a separate project with its own credentials and data.
+
+For an existing local service use `telos deploy . --preview --json` without resource or job flags. Set preview variables with `telos env set NAME - --preview` with the value piped on stdin. Treat the returned URL as a bearer credential. Use `telos deploy reviews ID --json`, `telos deploy comment ID --page / --message TEXT` and `telos deploy resolve ID --thread UUID`. A new share replaces the previous link. Use `telos deploy revoke ID --yes` when authorized.
+
+Use `telos deploy status --json` and `telos deploy verify --json`. Private verification rotates the link. With owner authorization, use `telos deploy rollout ID --percent 10 --yes` for a public service, wait for active status and check logs. Leave the split unchanged to pause advancement. Use 0 to cancel or 100 to promote. Before changing traffic inspect `telos deploy traffic --json`. The --input file replaces all rules. These operations require deployments:security in addition to write access. Run `telos deploy mcp` from the app folder for read-only stdio access. Only add --allow-write with approval.
+
 ### Schedule work or run a background job
 
 Read [the deployment guide](references/docs/guides/deployments.md) for handler examples. Implement POST /_telos/jobs/NAME, reject missing or incorrect x-telos-job-secret against TELOS_JOB_SECRET, and deduplicate external effects by event.id. Keep work under 30 seconds. Use a sandbox for a continuous worker.

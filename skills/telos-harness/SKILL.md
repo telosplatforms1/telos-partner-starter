@@ -13,6 +13,8 @@ Help with the user's actual harness and requested task. For app development agai
 
 For a request to publish an app from a local folder, use the bundled `build-with-telos` deployment workflow. Run `telos deploy --dry-run --json` to inspect the upload and `telos deploy --json` to deploy directly without GitHub.
 
+For Vite + FastAPI or Next.js, review the plan with `telos deploy . --dry-run --json`. Follow build-with-telos for --preview, --staging, --resume, owner traffic rules and gradual rollout. Keep preview credentials separate. Use `telos deploy mcp` for the folder-scoped stdio tool. Only enable --allow-write with approval.
+
 For requested production app data, add `--postgres` or `--storage` to the local service dry run and authorized deployment. Follow the managed data steps in `build-with-telos`. Never collect provider credentials from the user or print runtime secrets. Omit the flags to reuse existing bindings on redeployment.
 
 For custom domains use the bundled `build-with-telos` DNS instructions. Run `telos domains check HOST --json` and review DNS conflicts before `telos domains connect HOST --json` in the linked folder and `telos domains verify --wait --json` after DNS is set. Check `reachable` and `http_status` before sharing a URL. The worker starts provisioning once DNS proof is visible. Check `deployment_verified` and `global_propagation`. A successful local HTTPS check can return while CloudFront is still deploying. Use `telos domains verify --wait-global --json` when you need CloudFront deployment to finish.

@@ -15,6 +15,26 @@ In an AWS-enabled Telos environment, run telos deploy from your app folder. No G
 - The first upload creates a project and records a local link outside your source. Use --project PROJECT\_ID to target an empty or previously uploaded project on another machine. A repository-backed site cannot be overwritten by a local upload.
 - Limit each upload to 32 MiB compressed, 100 MiB of files and 10,000 files. Builds run in an isolated sandbox and may incur charges. Follow logs with the command included in the result. The CLI waits for the deployed URL to return 2xx or 3xx at the configured health path. Use --no-wait to queue only. A deployment\_edge\_timeout means the release is active but the URL has not passed yet. Inspect the logs before retrying.
 
+## Deploy a frontend and API together
+
+Run the dry run at the root of one Vite frontend and one FastAPI backend. Use a package.json with a Vite build that outputs dist, requirements.txt and an app exported from main.py, app.py or app/main.py. Call /api from the browser. Telos sets VITE\_API\_URL to /api. Next.js server routes work in the same application. Each app gets one release ID.
+
+Shell
+
+```shell
+telos deploy . --dry-run --json
+telos deploy . --json
+telos deploy . --preview --json
+telos deploy reviews RELEASE_ID --json
+telos deploy rollout RELEASE_ID --percent 10 --yes --json
+telos deploy status --json
+```
+
+- Inspect selected files and inferred environment names. The example estimate covers requests, transfer and compute. Set missing server variables before relying on the release. Add --postgres only when authorized. Use --resume after a disconnect with the same source and options.
+- Use --staging for a separate project. Use --preview on an existing local service to test a candidate with preview secrets. Preview deployments omit managed production data and jobs. The preview uses the baseline health path. Treat a private URL as a password. Sharing or verifying privately replaces the previous link.
+- Owners can hold a public AWS service at a fixed percentage after its production health check. Use 0 to cancel and 100 to promote. The candidate runs with production credentials. Ensure database changes work with both releases. Deployments with traffic controls require operator enablement.
+- For agent access run telos deploy mcp in the app folder. The stdio server supports plan, deploy, status, verify, logs and rollback. Enable --allow-write only when authorized. Verification can rotate a private link.
+
 ## Schedule cron and background jobs
 
 For a local HTTP service, implement a POST handler at /\_telos/jobs/NAME for each job. The project and billing owner can declare up to eight jobs with --job NAME or --cron "NAME=EXPRESSION". Both run on the current production service with its runtime credentials and compute limits. No external scheduler setup is required where jobs are enabled.
