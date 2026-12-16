@@ -77,13 +77,18 @@ JSON
 }
 ```
 
-## ChatGPT
+## Connect ChatGPT and other OAuth clients
 
-ChatGPT’s custom MCP servers support OAuth or no authentication, so ChatGPT cannot send a Telos API key. When ChatGPT signs in to Telos with OAuth, the grant covers memory import only, not the tools of your connected servers. Use a client that can send the key, such as Claude Code, the Claude apps or Cursor.
+ChatGPT signs in with OAuth instead of a key. Where your ChatGPT plan or workspace allows custom connectors, add one with the Telos MCP URL and choose OAuth. ChatGPT opens a Telos sign-in page that shows what it asks for: your connected servers’ tools, delegated write actions and memory import. Untick any server ChatGPT should not reach, then select Authorize. Other clients that only support OAuth connect the same way.
+
+- The grant is a key like any other: the MCP access card, scanning, call log and webhooks all apply to it. Find it under Platform → API keys → OAuth connections.
+- If you untick a server, servers you connect later stay off for this client until you allow them on its MCP access card.
+- Tools that need your approval in Telos still need it, whichever client calls them.
+- The grant lasts 90 days. ChatGPT then asks you to sign in to Telos again.
 
 ## Restrict what a key can reach
 
-Open the key in Platform → API keys and use the MCP access card. A key without restrictions can reach every connected server.
+Open the key in Platform → API keys and use the MCP access card. Apps that signed in with OAuth, such as ChatGPT, are under OAuth connections and use the same card. A key without restrictions can reach every connected server.
 
 - Servers and tools: choose All connected servers, or Only selected servers and tools. A tool is allowed when its server is selected or the tool itself is selected. A tool that a server adds later is allowed only if the whole server is selected.
 - Calls per minute: set a limit from 1 to 120. Every user is already limited to 120 requests a minute on this URL, so a higher key limit would never apply.
@@ -117,7 +122,7 @@ Platform → Connectors shows MCP activity: every call made through the Telos MC
 - Each tool result includes its request ID in \_meta as telos/requestId. Match it to a row in the log when you investigate a call.
 - Share the request ID, not the arguments or results, when you ask for support.
 - The Scan column shows the kinds of data a scan found, and whether the call was blocked.
-- Calls are kept for 90 days.
+- Calls are kept for 90 days by default. To keep them from 7 to 365 days, pick a value in Keep calls for under MCP activity, or PUT /api/developer/mcp-log-retention with {"days": 30}. Shortening it deletes older calls within the hour.
 
 [Open Connectors](https://app.telosplatforms.com/platform/connectors)
 

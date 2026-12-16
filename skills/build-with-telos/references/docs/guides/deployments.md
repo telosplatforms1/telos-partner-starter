@@ -13,7 +13,7 @@ In an AWS-enabled Telos environment, run telos deploy from your app folder. No G
 - Review telos deploy --dry-run --json before the first upload. Ignored paths, symbolic links, dependency folders, .env files and common private keys are excluded. Add other secrets and private files to .telosignore. The CLI does not inspect file contents for secrets.
 - A static folder with index.html goes public. Deploy the built folder for a prebuilt site. Vite, Astro and Create React App builds use npm. Review the output folder before publishing. Services use the existing project visibility or start private.
 - The first upload creates a project and records a local link outside your source. Use --project PROJECT\_ID to target an empty or previously uploaded project on another machine. A repository-backed site cannot be overwritten by a local upload.
-- Limit each upload to 32 MiB compressed, 100 MiB of files and 10,000 files. Builds run in an isolated sandbox and may incur charges. Follow logs with the command included in the result. Allow time for edge propagation before testing the URL.
+- Limit each upload to 32 MiB compressed, 100 MiB of files and 10,000 files. Builds run in an isolated sandbox and may incur charges. Follow logs with the command included in the result. The CLI waits for the deployed URL to return 2xx or 3xx at the configured health path. Use --no-wait to queue only. A deployment\_edge\_timeout means the release is active but the URL has not passed yet. Inspect the logs before retrying.
 
 ## Deploy a linked repository on AWS
 

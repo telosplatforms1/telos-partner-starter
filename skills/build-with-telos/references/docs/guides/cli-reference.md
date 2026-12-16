@@ -224,6 +224,24 @@ telos ci agent status
 
 [CI runners](ci.md)
 
+## Tunnels to your machine
+
+Give a port on your own machine a public HTTPS address, for example to receive webhooks on a local dev server, without another tunnel provider. The address stays the same for a tunnel name, so a webhook you configure once keeps working each time you reopen it. Anyone with the address reaches the port while telos tunnel open runs, so use --path to pass only the paths a webhook needs, and verify each provider’s webhook signature in your app. Path filters support HTTP requests only. For WebSockets, use a dedicated port without a path filter. Opening the same name elsewhere takes the tunnel over. Tunnel traffic counts toward your sandbox network allowance, then your credits. Unlike sandbox previews, which show a server running in a cloud sandbox through a private link, a tunnel reaches your own computer and needs no link.
+
+Shell
+
+```shell
+# Receive Linear webhooks on a local server at port 3000
+telos tunnel open 3000 --name linear --path /api/webhooks/linear
+# Paste the printed https address + /api/webhooks/linear into Linear's webhook settings
+```
+
+| Command                                                | What it does                                                                                                                                          |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `telos tunnel open PORT [--name NAME] [--path PREFIX]` | Forward a public HTTPS address to localhost:PORT until you press Ctrl-C. Repeat --path for more prefixes. Reconnects on its own if the network drops. |
+| `telos tunnel ls`                                      | List tunnels, their addresses and paths, and whether each is connected.                                                                               |
+| `telos tunnel rm NAME`                                 | Delete a tunnel. Its address stops answering within a minute and is never reused.                                                                     |
+
 ## Deployments
 
 Run telos deploy in an app folder to upload local changes without GitHub. The first upload creates a project unless you set --project or TELOS\_PROJECT. The CLI remembers the folder for this account and workspace on this machine. Subsequent uploads replace its production release. Repository projects keep using telos deploy now. Use --project or TELOS\_PROJECT for logs, variables and rollback.

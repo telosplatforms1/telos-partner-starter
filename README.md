@@ -18,7 +18,7 @@ Install the [Telos CLI](https://app.telosplatforms.com/docs/quickstart), then ru
 telos deploy . --json
 ```
 
-The first run may ask you to sign in and grant deployment permissions. No GitHub connection or Dockerfile is required. Services start with a temporary private link. Static sites are public. Use `--dry-run` to review the upload before deploying. See the [deployment guide](skills/build-with-telos/references/docs/guides/deployments.md) for options and limits.
+The first run may ask you to sign in and grant deployment permissions. No GitHub connection or Dockerfile is required. Services start with a temporary private link. The CLI checks the deployed URL before returning success unless you pass `--no-wait`. Static sites are public. Use `--dry-run` to review the upload before deploying. See the [deployment guide](skills/build-with-telos/references/docs/guides/deployments.md) for options and limits.
 
 ## Bundled skills
 
