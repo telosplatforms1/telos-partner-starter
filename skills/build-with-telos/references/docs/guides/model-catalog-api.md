@@ -101,12 +101,25 @@ curl "https://app.telosplatforms.com/v1/catalog?capability=chat&sort=context-hig
 
 ## Single model lookup
 
-GET /v1/catalog/{id} returns the same model object as the list endpoint, wrapped in data with catalog\_version. Follow links.details to preserve URL encoding, or pass the exact Telos ID from a list response. Unknown IDs return 404 with model\_not\_found; aliases are not resolved.
+GET /v1/catalog/{id} returns the same model object as the list endpoint, wrapped in data with catalog\_version. Follow links.details to preserve URL encoding, or pass the exact Telos ID from a list response. Unknown IDs return 404 with model\_not\_found. Use reference\_quote.input, output and cached\_input for standard pay-as-you-go rates in USD per million tokens. When present, reference\_quote.promotional gives estimated rates for requests with a discounted provider receipt. The standard quote applies when the provider omits cost. Check Telos Usage for the actual debit.
 
-cURL
+cURLJSON
 
 ```curl
 curl "https://app.telosplatforms.com/v1/catalog/qwen3-embedding-8b"
+
+# Show the current MiniMax M4 quote from the full model response
+curl -fsS "https://app.telosplatforms.com/v1/catalog/minimax-m4" | jq '.reference_quote'
+```
+
+```json
+{
+  "input_tokens": 100000,
+  "output_tokens": 10000,
+  "input": "0.66",
+  "output": "2.5575",
+  "cached_input": "0.04125"
+}
 ```
 
 ## API response schema

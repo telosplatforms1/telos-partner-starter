@@ -169,6 +169,93 @@ telos usage --sandbox dev
 
 [Usage and billing](billing.md)
 
+## Phone numbers and texting
+
+Give agents US phone numbers and text from them. Numbers receive texts at once. You can send SMS to Canadian numbers before US approval. For a new conversation, include your business name (workspace name if you have no saved brand) and Reply STOP to opt out. Outbound MMS is US only. Sending to US phones, including replies, needs a carrier (10DLC) registration for the workspace: save business details, draft the campaign, fix what register show lists, then submit. Confirm the itemized fees to join the Telos review queue. A reviewer can return the application for changes without a fee. Carrier filing starts only after Telos approval. Brand creation and campaign review are charged separately. Approval prepays three months, then billing continues monthly. SMS costs $0.015 per segment plus carrier fees at cost. Numbers cost $2 per month. Carrier approval takes days, after which numbers start texting automatically. A first text to a new contact must name the business and say how to opt out (Reply STOP). Supply JSON through --input FILE or --input -. Agents can also answer on Telegram for free: telos phone telegram gives an agent its own link on the shared Telos bot (t.me/…?start=…), with no setup; use --own-bot to connect a bot you created with @BotFather instead, under your own name. On Telegram an agent can message only people who opened a chat with it, and someone who blocks the bot is opted out. On the shared bot, a person talks to the agent whose link they opened last. NUMBER is a line ID, a number in E.164 form, or a bot’s @username.
+
+Shell
+
+```shell
+telos phone telegram --agent AGENT_ID
+telos phone buy --area-code 212 --agent AGENT_ID
+telos phone register details --input business.json
+telos phone register draft "Customers text us about appointments and opening hours."
+telos phone register show
+telos phone register submit
+```
+
+| Command                                                 | What it does                                                                                                                                                       |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `telos phone rates`                                     | Show number and text prices.                                                                                                                                       |
+| `telos phone ls`                                        | List numbers, their agents and texting status.                                                                                                                     |
+| `telos phone buy [--area-code CODE] [--agent AGENT_ID]` | Buy a US number. The agent, if given, answers texts to it.                                                                                                         |
+| `telos phone telegram [--agent AGENT_ID] [--own-bot]`   | Give an agent a Telegram link on the shared Telos bot. With --own-bot, connect your own bot; the token is read from TELEGRAM\_BOT\_TOKEN or asked for, hidden.     |
+| `telos phone assign NUMBER --agent AGENT_ID`            | Choose the agent that answers texts. Use --none to stop agent replies.                                                                                             |
+| `telos phone release NUMBER`                            | Release a number after confirmation. It cannot be recovered.                                                                                                       |
+| `telos phone messages NUMBER [--with PEER]`             | Show messages, or one conversation with an E.164 number or Telegram chat ID.                                                                                       |
+| `telos phone send NUMBER TEXT --to PEER [--media URL]`  | Send a text, or an MMS with --media; on a bot, send to a chat ID. Repeat --media for more files.                                                                   |
+| `telos phone webhook add URL`                           | Send each message your numbers and bots receive to a public https URL, signed as Standard Webhooks (event phone.message.received). Prints the signing secret once. |
+| `telos phone webhook ls`                                | List message webhooks with their last delivery or failure. Remove one with telos phone webhook rm WEBHOOK\_ID.                                                     |
+| `telos phone register show`                             | Show the registration: details, campaign, checks still to fix, fees, status and the text to publish beside the number.                                             |
+| `telos phone register details --input FILE`             | Save business details: kind (company or sole\_proprietor), brand\_name, legal and contact fields, privacy\_policy\_url, terms\_url and number\_page\_url.          |
+| `telos phone register draft ABOUT`                      | Draft the campaign with AI from what the agent texts about, and check the privacy, terms and number pages.                                                         |
+| `telos phone register campaign --input FILE`            | Save edited campaign text, shaped like campaign in register show.                                                                                                  |
+| `telos phone register submit`                           | Submit for free Telos review. Only staff approval starts carrier filing and fees.                                                                                  |
+| `telos phone register code PIN`                         | Enter the 6-digit code texted to a sole proprietor’s mobile. Use register resend-code for a new one.                                                               |
+
+## Coding agents on CI runners
+
+Let Claude Code or Codex run in GitHub Actions jobs on Telos runners. The credential goes from your terminal straight into the repository’s GitHub secrets through the GitHub CLI (gh), so Telos never sees it, and these commands need no Telos sign-in. You need gh signed in with admin access to the repository. Claude can use your subscription (claude setup-token makes a one-year token; Pro, Max, Team or Enterprise) or an Anthropic API key. Codex can use a ChatGPT access token (Business or Enterprise; an admin creates it in the ChatGPT admin console) or an OpenAI API key; a copied ChatGPT login is not supported, because a fresh runner per job cannot keep its refreshed tokens. A subscription or access token spends one person’s plan, so on a repository that is not private connect asks for confirmation first. --repo defaults to the GitHub repository in the current directory.
+
+Shell
+
+```shell
+telos ci agent connect claude --credential subscription
+printenv OPENAI_API_KEY | telos ci agent connect codex --credential api-key --stdin --repo acme/api
+telos ci agent status
+```
+
+| Command                                                                        | What it does                                                                                                                                                                                                             |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `telos ci agent connect claude\|codex [--credential KIND] [--repo OWNER/NAME]` | Save the credential as a repository secret and print a workflow job that uses it. KIND is subscription or api-key for claude, access-token or api-key for codex; without it you choose in the terminal. Input is hidden. |
+| `telos ci agent connect AGENT --credential KIND --stdin`                       | Read the credential from standard input, for scripts. Nothing is prompted.                                                                                                                                               |
+| `telos ci agent status [--repo OWNER/NAME]`                                    | Show which agent secrets the repository has and when they were updated. Values are never shown.                                                                                                                          |
+| `telos ci agent disconnect claude\|codex [--credential KIND]`                  | Delete the agent’s secrets from the repository after confirmation.                                                                                                                                                       |
+
+[CI runners](ci.md)
+
+## Deployments
+
+Run telos deploy in an app folder to upload local changes without GitHub. The first upload creates a project unless you set --project or TELOS\_PROJECT. The CLI remembers the folder for this account and workspace on this machine. Subsequent uploads replace its production release. Repository projects keep using telos deploy now. Use --project or TELOS\_PROJECT for logs, variables and rollback.
+
+Shell
+
+```shell
+telos deploy --dry-run --json
+telos deploy --json
+export TELOS_PROJECT=PROJECT_ID
+telos env set DATABASE_URL "postgres://..."
+telos deploy
+telos deploy logs DEPLOYMENT_ID --follow
+telos deploy rollback PREVIOUS_DEPLOYMENT_ID
+```
+
+| Command                                                    | What it does                                                                                                                                                                          |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `telos deploy [PATH] --dry-run --json`                     | Inspect the selected files, size, build and app type offline. Use .telosignore and .gitignore to exclude private files.                                                               |
+| `telos deploy [PATH] [--json]`                             | Upload and wait for the URL. Static sites are public. A private service returns a sensitive 30-minute link. A company admin can use --public to enable public access for the service. |
+| `telos deploy [PATH] --no-wait`                            | Return the project ID, deployment ID and logs command as soon as the build is queued. The default wait timeout is 900 seconds.                                                        |
+| `telos deploy [PATH] --kind static --output-dir dist`      | Override detection for a static npm build. To upload prebuilt files, deploy the directory containing index.html directly.                                                             |
+| `telos deploy [PATH] --kind service --health-path /health` | Deploy a Node.js or Python HTTP service with a health endpoint that returns 2xx or 3xx.                                                                                               |
+| `telos deploy now [--branch BRANCH]`                       | Deploy the production branch, or a preview of another branch.                                                                                                                         |
+| `telos deploy ls`                                          | List deployments with their status, branch and address.                                                                                                                               |
+| `telos deploy logs DEPLOYMENT_ID [--follow]`               | Print the build output, following it until the build ends, then a service’s release state and runtime output.                                                                         |
+| `telos deploy rollback DEPLOYMENT_ID`                      | Make an earlier deployment production again. A service switches once it is healthy.                                                                                                   |
+| `telos deploy unpublish DEPLOYMENT_ID`                     | Take a deployment offline after confirmation.                                                                                                                                         |
+| `telos env ls\|set NAME VALUE\|rm NAME [--preview]`        | List, set or remove a service’s production variables, or preview ones with --preview. Values are never shown; a change applies from the next deployment.                              |
+
+[Deployments](deployments.md)
+
 ## Keys and OAuth apps
 
 Manage developer keys and OAuth apps with a signed-in profile or credential that has the required permissions. Supply JSON through --input FILE or --input -.

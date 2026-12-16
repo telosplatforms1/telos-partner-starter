@@ -10,6 +10,16 @@ npx skills add telosplatforms1/telos-partner-starter --skill galileo
 
 In Codex, invoke it with `$galileo`.
 
+## Deploy from a local folder
+
+Install the [Telos CLI](https://app.telosplatforms.com/docs/quickstart), then run this in the app directory.
+
+```sh
+telos deploy . --json
+```
+
+The first run may ask you to sign in and grant deployment permissions. No GitHub connection or Dockerfile is required. Services start with a temporary private link. Static sites are public. Use `--dry-run` to review the upload before deploying. See the [deployment guide](skills/build-with-telos/references/docs/guides/deployments.md) for options and limits.
+
 ## Bundled skills
 
 The existing ZIP and harness installer provide two skills:

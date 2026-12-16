@@ -148,7 +148,7 @@ An assistant message can create or edit an image, and the same job service is av
 
 ### Find a model and its operations
 
-Choose a model ID from the public catalog, then request its operation schemas with an inference:write key. The response contains parameter schemas, upload input pointers and input limits. Options outside the schema return invalid\_parameters before a job is queued.
+Choose a model ID from GET /v1/jobs/models, which lists only the models that can run now, then request its operation schemas with an inference:write key. The response contains parameter schemas, upload input pointers and input limits. Options outside the schema return invalid\_parameters before a job is queued.
 
 ```bash
 curl --fail-with-body "$API_URL/v1/jobs/operations?model=gpt-image-2.5-sunburst" \

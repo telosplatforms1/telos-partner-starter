@@ -1263,7 +1263,7 @@ curl --fail-with-body -X GET "https://app.telosplatforms.com/api/user-sandbox/ho
 
 ## Add a hosted workspace webhook
 
-POST /api/user-sandbox/hosted/webhooks. Each status change POSTs {type, timestamp, data: {workspace\_id, status, previous\_status, error\_code, name, metadata}}, signed as Standard Webhooks (webhook-id, webhook-timestamp, webhook-signature over id.timestamp.body with the secret). Answer 2xx within 5 seconds; 3 attempts. At most 5 webhooks.
+POST /api/user-sandbox/hosted/webhooks. Each status change POSTs {type, timestamp, data: {workspace\_id, status, previous\_status, error\_code, name, metadata}}, signed as Standard Webhooks (webhook-id, webhook-timestamp, webhook-signature over id.timestamp.body with the secret). Answer 2xx within 5 seconds; failures are retried with backoff, up to 5 attempts. At most 5 webhooks.
 
 cURL201 response
 

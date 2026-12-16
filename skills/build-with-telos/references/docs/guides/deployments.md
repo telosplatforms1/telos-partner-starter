@@ -1,0 +1,75 @@
+<!-- Generated from apiFrontEnd/src/docs. Do not edit; run npm run skills:bundle in apiFrontEnd. -->
+
+# Deployments
+
+Deploy a repository as a static site or HTTP service. Open Deployments to see which hosting options are available for your project.
+
+Source: [/docs/deployments](https://app.telosplatforms.com/docs/deployments).
+
+## Deploy from a local folder
+
+In an AWS-enabled Telos environment, run telos deploy from your app folder. No Git repository, remote, Dockerfile or provider credentials are required. The CLI uploads your current working files and waits for the deployment. An agent can run telos deploy --json for a structured result. Use a Telos login or a developer key with deployments:read and deployments:write.
+
+- Review telos deploy --dry-run --json before the first upload. Ignored paths, symbolic links, dependency folders, .env files and common private keys are excluded. Add other secrets and private files to .telosignore. The CLI does not inspect file contents for secrets.
+- A static folder with index.html goes public. Deploy the built folder for a prebuilt site. Vite, Astro and Create React App builds use npm. Review the output folder before publishing. Services use the existing project visibility or start private.
+- The first upload creates a project and records a local link outside your source. Use --project PROJECT\_ID to target an empty or previously uploaded project on another machine. A repository-backed site cannot be overwritten by a local upload.
+- Limit each upload to 32 MiB compressed, 100 MiB of files and 10,000 files. Builds run in an isolated sandbox and may incur charges. Follow logs with the command included in the result. Allow time for edge propagation before testing the URL.
+
+## Deploy a linked repository on AWS
+
+When Deployments shows AWS hosting, link the repository under Integrations. Select Static site for a folder containing index.html or Backend service for an HTTP app. Choose a host name and branch, save settings and select Deploy. Static builds use private S3 storage behind CloudFront. Services run on Lambda without a Dockerfile.
+
+- Agents can check GET /api/projects/{project\_id}/site/capabilities before setup. When aws is true, use kind static or service. A service runs on demand automatically.
+- Node.js 22 apps need package.json and a start script or server.js. Existing Next.js configurations need standalone output. Python 3.13 apps need requirements.txt and a Django WSGI module, Flask app.py or an explicit start command.
+- Listen on 0.0.0.0 using PORT. Choose a path that returns 2xx or 3xx for the health check. Telos checks it three times before switching. Wait for the URL to propagate after publishing or changing access.
+- Requests have a 30 second timeout. Use direct uploads for files larger than 1 MiB. Send DELETE and OPTIONS without a body. Choose Sandbox hosting for long-running processes, WebSockets or persistent local files.
+- Use the assigned host. Custom domains are available only on VM hosting. New service deployments start private until an admin enables public access.
+
+## Monitor estimated AWS usage
+
+The Usage panel estimates transfer, requests and Lambda compute for the current UTC month. No wallet charges apply to these estimates. Build costs are separate. Traffic reports can arrive late or be incomplete. The billing owner can set a monthly limit. A zero limit pauses hosting and new deployments. Clear the field to remove the limit. Allow time for changes to reach all locations.
+
+## Set up a VM service
+
+Link the repository to the project under Integrations, then open the project’s Deployments tab. Choose Backend service, the repository, a host name and the production branch, and save. Telos builds the repository’s Dockerfile when it has one. Without one, Telos detects the app (Node, Python, Go and others) with Railpack and builds an image for it. The settings override what is detected.
+
+- Root folder: the folder that holds the app, for a monorepo such as apps/api.
+- Start command: replaces the image’s own command, for example uvicorn main:app --host 0.0.0.0 --port $PORT.
+- Port: the port the app listens on. Telos passes it as PORT, 8080 by default. Listen on 0.0.0.0, not 127.0.0.1: a deployment listening only on 127.0.0.1 fails at once, saying so. If nothing answers on the port within 10 minutes, the deployment fails and its logs end with the ports the app does listen on. If hosting capacity is full, the release waits for a VM for up to 10 minutes before it fails.
+- Health check path: must answer 2xx or 3xx. / by default.
+- Serverless production: turn this on for HTTP apps that can pause. After five minutes without traffic, the next idle check puts the VM to sleep. Compute charges pause while it sleeps. Disk charges continue. The first request waits up to 90 seconds for the service to wake and pass its health check. Leave this off for continuous work. Changes apply on the next deployment.
+- Size: the VM shape. The page shows the monthly price before the first deploy; a Standard service (2 vCPU, 4 GB, 12 GB disk) running all month costs about $14.50.
+
+## Deploy and switch VM releases
+
+Each deployment builds the branch’s newest commit in an isolated sandbox without your credentials, builds an image, and starts it on a new VM with the environment variables. The app has 10 minutes to start answering on its port, then 5 minutes for its health check path to answer with a 2xx or 3xx three times in a row. Only then does the host move to the new release, so a broken deployment never takes the service down: it fails with its last log lines and the previous release keeps serving.
+
+- The replaced release is stopped two minutes after the switch and kept for a fast rollback. Older ones are deleted; a rollback to one of those starts its saved image again.
+- While running, the service is checked every minute. Telos health checks do not keep serverless production awake. Three failures in a row restart it, and three restarts within an hour notify the person who set the site up.
+- Requests and WebSockets have no platform time limit. A connection closes after 15 minutes with no data, and the first byte of a response must come within 195 seconds.
+- The disk is kept across restarts of a release, not across deployments. Keep data in a database.
+- One VM runs each release; services do not scale out automatically.
+
+## Push to deploy and previews
+
+With Deploy each push on, a push to the production branch deploys production and a push to any other branch deploys a preview at its deployment’s own address. Pushes made while a branch is building start one more deployment of its newest commit when the build ends. Pushes from forks never deploy.
+
+- Previews get preview variables only, never production values. VM previews sleep after 5 minutes without requests and wake on the next one.
+- A project runs at most three service previews at once. A newer preview of a branch replaces its older one, and previews end after seven days or when their branch is deleted.
+- Push to deploy needs the Telos GitHub app on the repository.
+
+## Environment variables and secrets
+
+Set variables for production and for previews in the Deployments tab or with telos env set. Values are encrypted, never shown again, and given to the service when it starts, never to the build. A change applies from the next deployment. Telos also sets PORT, TELOS\_SERVICE\_URL (the service’s public address) and TELOS\_COMMIT\_SHA; those names and others starting with TELOS\_ are reserved.
+
+## Public access
+
+A service starts private. Project contributors open a running release with Open private link in its logs, a link that works for 30 minutes and replaces the previous one. A company admin turns on public access once per project; from then on every deployment answers at its public host name. Turning it off removes the public hosts after routing changes propagate.
+
+## Custom domain on VM hosting
+
+Add your own domain, such as api.example.com, under Domain in the Deployments tab. Telos shows two DNS records to add at your DNS provider: a TXT record at \_telos-site.\<your domain> with the value shown, and a CNAME from your domain to the host shown. Choose Check DNS once they are in place. When both records are found, the domain serves whatever the site serves: it moves with every production deployment and rollback, and HTTPS is issued for it within a few minutes. A service’s domain answers only while public access is on. Changing or removing the domain stops the old one serving at once; a new domain needs its own records.
+
+## Logs
+
+Open Logs on a deployment for its build output and, for a service, the last 2,000 lines its process wrote, refreshed every few seconds. After a failed deployment, the logs show what the release printed before it was removed.

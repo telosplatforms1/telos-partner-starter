@@ -13,12 +13,15 @@ These references are generated from the same content as the public website. Read
 - [Assistant API](guides/assistant-api.md) — /docs/assistant-api
 - [API authentication](guides/authentication.md) — /docs/authentication
 - [Billing](guides/billing.md) — /docs/billing
+- [CI runners](guides/ci.md) — /docs/ci
 - [CLI reference](guides/cli-reference.md) — /docs/cli-reference
 - [Companies](guides/companies.md) — /docs/companies
+- [Deployments](guides/deployments.md) — /docs/deployments
 - [Evals](guides/evals.md) — /docs/evals
 - [FAQ](guides/faq.md) — /docs/faq
 - [Inference API](guides/inference-api.md) — /docs/inference-api
 - [Integrations](guides/integrations.md) — /docs/integrations
+- [Use Telos as your MCP gateway](guides/mcp-gateway.md) — /docs/mcp-gateway
 - [Model catalog API](guides/model-catalog-api.md) — /docs/model-catalog-api
 - [Models](guides/models.md) — /docs/models
 - [What is Telos?](guides/overview.md) — /docs

@@ -1,15 +1,17 @@
 ---
 name: telos-harness
-description: Set up or use Telos in a coding agent, switch harnesses with a task handoff, select models, use connected tools, reconnect, and troubleshoot memory or the active harness.
+description: Set up or use Telos in a coding agent, open a hosted harness, switch harnesses with a task handoff, select models, use connected tools, reconnect, and troubleshoot memory or the active harness.
 license: MIT
 metadata:
   author: Telos
-  version: "1.2.8"
+  version: "1.2.9"
 ---
 
 # Telos in your coding agent
 
 Help with the user's actual harness and requested task. For app development against Telos APIs, use the bundled `build-with-telos` skill instead. Installing these skills does not grant permissions, connect memory folders, or select a model.
+
+For a request to publish an app from a local folder, use the bundled `build-with-telos` deployment workflow. Run `telos deploy --dry-run --json` to inspect the upload and `telos deploy --json` to deploy directly without GitHub.
 
 ## Start with the active setup
 
@@ -28,6 +30,8 @@ Identify the running harness/version, profile, effective configuration and Telos
 ## Switch harnesses
 
 Use `/telos-harness switch` to choose a harness, or `/telos-harness switch pi` to name one. Pi uses `/skill:telos-harness switch pi`; Codex uses `$telos-harness switch pi` (or select Telos Harness in its skills picker). OpenClaw may display the command as `/telos_harness`; use its discovered command name. Aider has no native skill command. Natural requests such as “switch to Pi” follow the same workflow.
+
+To open a harness in a Telos sandbox, launch the installed CLI directly in the user’s Terminal as described in [harness and terminal sessions](../build-with-telos/references/docs/guides/cli-reference.md#harnesses-and-terminal-sessions).
 
 For a switch request, read [Switching and task handoff](references/switching.md). Choose the target, preserve its saved settings, prepare a concise continuation prompt, and give the user one terminal launch command. The destination is a separate session; this skill cannot replace the current harness process or move its native chat history.
 

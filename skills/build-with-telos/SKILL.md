@@ -1,10 +1,10 @@
 ---
 name: build-with-telos
-description: Answer questions about Telos dedicated GPU sizing, performance, rental pricing, and purchasing. Answer Telos API integration questions, troubleshoot API key or credit failures, build apps with Telos APIs, or migrate an existing app or scaffold from OpenAI, Anthropic, OpenRouter, or a compatible inference provider while preserving its stack, login, UI, and agent loop. Use for Telos CLI requests to create or reopen a sandbox, run a remote command, launch a local or hosted coding agent, or inspect workspace usage. Also use for Telos cloud sandbox integration, authentication, OAuth access to a user’s global context and memory, and UI-kit integration.
+description: Deploy local folders and full-stack apps to Telos from a coding agent with or without GitHub. Answer questions about Telos dedicated GPU sizing, performance, rental pricing, and purchasing. Answer Telos API integration questions, troubleshoot API key or credit failures, build apps with Telos APIs, or migrate an existing app or scaffold from OpenAI, Anthropic, OpenRouter, or a compatible inference provider while preserving its stack, login, UI, and agent loop. Use for Telos CLI requests to create or reopen a sandbox, run a remote command, launch a local or hosted coding agent, or inspect workspace usage, or give agents phone numbers or Telegram bots and register numbers for US texting. Also use for Telos cloud sandbox integration, authentication, OAuth access to a user’s global context and memory, and UI-kit integration.
 license: MIT
 metadata:
   author: Telos
-  version: "0.8.3"
+  version: "0.9.0"
 ---
 
 # Build with Telos
@@ -13,11 +13,21 @@ Answer Telos integration questions or implement the requested integration in the
 
 For dedicated GPU questions, use the [GPU answer guide](references/dedicated-gpus.md).
 
+## Deploy an app from the current folder
+
+For a request to deploy the user’s code, use [Deployments](references/docs/guides/deployments.md) and the [CLI reference](references/docs/guides/cli-reference.md#deployments). Check `telos deploy local --help` for direct uploads. An existing local folder needs no repository, provider login or separate project setup.
+
+1. Run `telos deploy --dry-run --json` in the app directory. Check included files and kind. Exclude secrets, local data and unrelated files with .telosignore. Static files go public. Prefer the built folder for a prebuilt site.
+2. Run `telos deploy --json` in that folder. Use --project for an explicit target, --health-path for a service that needs one, or --output-dir for a custom static build. Only enable --public when public service access was requested. Respect the selected workspace and preserve private links as credentials.
+3. Report the URL and visibility from an active deployment. If a job is pending or fails, inspect its logs_command with the returned IDs before resubmitting. A private link lasts 30 minutes. For a linked repository use `telos deploy now --project PROJECT_ID` instead.
+
 ## Answer directly from bundled guidance
 
 Read the relevant [generated public documentation](references/docs/index.md) for API facts and examples. These pages are generated from the same content as the Telos website; they take precedence over overlapping API details in the workflow references below. Start with [Quick start](references/docs/guides/quickstart.md), [Authentication](references/docs/guides/authentication.md), [Users and OAuth](references/docs/developers/users.md), [Assistant API](references/docs/guides/assistant-api.md), or [Inference API](references/docs/guides/inference-api.md). Use the workflow references for implementation procedure and project-specific decisions.
 
 For explanatory questions, read the relevant bundled reference and lead with the documented answer, request example, and applicable identity or scope rules. Fetch live schemas only when implementing an integration or resolving a concrete discrepancy between this guidance and observed behavior or another contract. A documented question does not require project inspection, credential preflight, or authentication onboarding. Ask about login choices only when implementing login and the choice affects that work.
+
+For current model prices, fetch the live model detail endpoint in the [Model catalogue guide](references/docs/guides/model-catalog-api.md#single-model-lookup). Report the top-level `reference_quote` rates as standard pay-as-you-go pricing. If `reference_quote.promotional` exists, mention the rates separately and explain when they apply. A calculation from response tokens is an estimate. Use the actual Telos Usage debit to answer how much a completed request cost.
 
 Use `metadata.conversation_name` in the JSON request body for naming conversations in Eval Suite Activity. See [Inference API conversation grouping](references/docs/guides/inference-api.md#name-conversations-in-eval-suite) and [Assistant API session naming](references/docs/guides/assistant-api.md#what-telos-handles).
 
@@ -34,6 +44,7 @@ For a terminal or workspace request, start with the [CLI reference](references/d
 - To open the CLI or a coding agent interactively, follow [harness and terminal sessions](references/docs/guides/cli-reference.md#harnesses-and-terminal-sessions) and launch directly in the user’s Terminal. Match the requested location and account.
 - When asked to restart a sandbox and verify readiness, run `telos sandbox restart SANDBOX --wait`. In scripts, a successful submission can still show `status: running` with `operation: restart`. If already submitted, poll `telos sandbox show SANDBOX` until the operation clears and the target state is reached, or report the error. Issue the restart only once.
 - For a single command or file, use the existing sandbox ID and verify the exit status or resulting file. For an uncertain create, inspect the sandbox list before retrying with the original request key.
+- For agent phone numbers, Telegram bots, texting, and US texting registration, use `telos phone`; follow [phone numbers and texting](references/docs/guides/cli-reference.md#phone-numbers-and-texting). Confirm before buying, releasing, sending, or submitting a registration, and report what `register show` lists to fix.
 - For inference, usage, and budgets, use the corresponding command group. Report the scope and returned result. If the wallet is unavailable, report the CLI’s recovery step. Keep credential values out of output.
 
 ## Workflow

@@ -48,7 +48,7 @@ npm start
 - Generate each demo secret independently using the command in .env.example. The local demo is for local MCP clients. Hosted assistants need your existing authenticated, HTTPS partner MCP.
 - Replace demo authentication and in-memory session/grant storage with your existing production systems.
 
-[Reference source and README](https://github.com/telosplatforms1/telos1/tree/main/examples/partner-mcp-import)
+[Reference source and README](https://github.com/TelosPlatforms/telos1/tree/main/examples/partner-mcp-import)
 
 ## Link each partner user to Telos
 
