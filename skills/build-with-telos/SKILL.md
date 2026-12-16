@@ -21,6 +21,12 @@ For a request to deploy the user’s code, use [Deployments](references/docs/gui
 2. Run `telos deploy --json` in that folder. Use --project for an explicit target, --health-path for a service that needs one, or --output-dir for a custom static build. Only enable --public when public service access was requested. Respect the selected workspace and preserve private links as credentials.
 3. Report the URL and visibility from an active deployment. If a job is pending or fails, inspect its logs_command with the returned IDs before resubmitting. A private link lasts 30 minutes. For a linked repository use `telos deploy now --project PROJECT_ID` instead.
 
+### Provision app data
+
+For a local HTTP service that needs persistent data, run `telos deploy . --postgres --storage --dry-run --json` with only the requested flags. Explain that provider usage can continue after unpublishing. When authorized, remove --dry-run to provision and deploy in one command. The project and billing owner requests new resources. Use the same link or --project on later uploads. Do not replace an existing DATABASE_URL or run destructive migrations.
+
+Read `DATABASE_URL` only in server code. For files, authorize the caller and POST JSON such as `{"operation":"put","key":"photos/one.jpg","size":123}` to `TELOS_STORAGE_URL` with the runtime bearer `TELOS_STORAGE_TOKEN`. Use the returned method and URL directly with the exact bytes within 60 seconds. Omit size for get and delete. Never give the bearer to S3 or return credentials in chat. Verify a write/read through the deployed API and inspect `telos deploy resources --project PROJECT_ID --json` for status. Static sites and build steps must not receive these secrets.
+
 ## Answer directly from bundled guidance
 
 Read the relevant [generated public documentation](references/docs/index.md) for API facts and examples. These pages are generated from the same content as the Telos website; they take precedence over overlapping API details in the workflow references below. Start with [Quick start](references/docs/guides/quickstart.md), [Authentication](references/docs/guides/authentication.md), [Users and OAuth](references/docs/developers/users.md), [Assistant API](references/docs/guides/assistant-api.md), or [Inference API](references/docs/guides/inference-api.md). Use the workflow references for implementation procedure and project-specific decisions.

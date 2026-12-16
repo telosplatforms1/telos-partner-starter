@@ -15,6 +15,15 @@ In an AWS-enabled Telos environment, run telos deploy from your app folder. No G
 - The first upload creates a project and records a local link outside your source. Use --project PROJECT\_ID to target an empty or previously uploaded project on another machine. A repository-backed site cannot be overwritten by a local upload.
 - Limit each upload to 32 MiB compressed, 100 MiB of files and 10,000 files. Builds run in an isolated sandbox and may incur charges. Follow logs with the command included in the result. The CLI waits for the deployed URL to return 2xx or 3xx at the configured health path. Use --no-wait to queue only. A deployment\_edge\_timeout means the release is active but the URL has not passed yet. Inspect the logs before retrying.
 
+## Add Postgres and private file storage
+
+Where enabled, run telos deploy . --postgres --storage --json as the project and billing owner. Use either flag alone or both together. Add --dry-run to inspect runtime variables before uploading. This applies to production services deployed from a folder. A static frontend should call its backend for data.
+
+- Use DATABASE\_URL with your server-side Postgres driver. The pooled connection is injected at runtime. No migrations are executed automatically. An existing production DATABASE\_URL must be resolved before requesting managed Postgres.
+- For S3, POST JSON to TELOS\_STORAGE\_URL with Authorization set to Bearer followed by a space and TELOS\_STORAGE\_TOKEN. Send operation (put, get or delete) and a relative key. A put also requires size in bytes, up to 16 MiB. Use the returned method and URL within 60 seconds. Send the exact bytes and Content-Length for a PUT. Never forward the bearer token to S3.
+- Authorize the app user before signing a key. Keep tokens, database URLs and signed links out of logs. Builds and previews receive no managed credentials.
+- Redeploy the same linked folder with telos deploy. On a new machine specify --project PROJECT\_ID. Run telos deploy resources --project PROJECT\_ID --json to check status without secrets. Data survives rollbacks, failed builds and unpublishing. Usage and storage costs can continue until the operator removes the resources.
+
 ## Deploy a linked repository on AWS
 
 When Deployments shows AWS hosting, link the repository under Integrations. Select Static site for a folder containing index.html or Backend service for an HTTP app. Choose a host name and branch, save settings and select Deploy. Static builds use private S3 storage behind CloudFront. Services run on Lambda without a Dockerfile.

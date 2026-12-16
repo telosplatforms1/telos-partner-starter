@@ -250,27 +250,29 @@ Shell
 
 ```shell
 telos deploy --dry-run --json
-telos deploy --json
+telos deploy . --postgres --storage --json
 export TELOS_PROJECT=PROJECT_ID
-telos env set DATABASE_URL "postgres://..."
+telos deploy resources --json
 telos deploy
 telos deploy logs DEPLOYMENT_ID --follow
 telos deploy rollback PREVIOUS_DEPLOYMENT_ID
 ```
 
-| Command                                                    | What it does                                                                                                                                                                          |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `telos deploy [PATH] --dry-run --json`                     | Inspect the selected files, size, build and app type offline. Use .telosignore and .gitignore to exclude private files.                                                               |
-| `telos deploy [PATH] [--json]`                             | Upload and wait for the URL. Static sites are public. A private service returns a sensitive 30-minute link. A company admin can use --public to enable public access for the service. |
-| `telos deploy [PATH] --no-wait`                            | Return the project ID, deployment ID and logs command as soon as the build is queued. The default wait timeout is 900 seconds.                                                        |
-| `telos deploy [PATH] --kind static --output-dir dist`      | Override detection for a static npm build. To upload prebuilt files, deploy the directory containing index.html directly.                                                             |
-| `telos deploy [PATH] --kind service --health-path /health` | Deploy a Node.js or Python HTTP service with a health endpoint that returns 2xx or 3xx.                                                                                               |
-| `telos deploy now [--branch BRANCH]`                       | Deploy the production branch, or a preview of another branch.                                                                                                                         |
-| `telos deploy ls`                                          | List deployments with their status, branch and address.                                                                                                                               |
-| `telos deploy logs DEPLOYMENT_ID [--follow]`               | Print the build output, following it until the build ends, then a service’s release state and runtime output.                                                                         |
-| `telos deploy rollback DEPLOYMENT_ID`                      | Make an earlier deployment production again. A service switches once it is healthy.                                                                                                   |
-| `telos deploy unpublish DEPLOYMENT_ID`                     | Take a deployment offline after confirmation.                                                                                                                                         |
-| `telos env ls\|set NAME VALUE\|rm NAME [--preview]`        | List, set or remove a service’s production variables, or preview ones with --preview. Values are never shown; a change applies from the next deployment.                              |
+| Command                                                    | What it does                                                                                                                                                                              |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `telos deploy [PATH] --dry-run --json`                     | Inspect the selected files, size, build and app type offline. Use .telosignore and .gitignore to exclude private files.                                                                   |
+| `telos deploy [PATH] [--json]`                             | Upload and wait for the URL. Static sites are public. A private service returns a sensitive 30-minute link. A company admin can use --public to enable public access for the service.     |
+| `telos deploy [PATH] --no-wait`                            | Return the project ID, deployment ID and logs command as soon as the build is queued. The default wait timeout is 900 seconds.                                                            |
+| `telos deploy [PATH] --kind static --output-dir dist`      | Override detection for a static npm build. To upload prebuilt files, deploy the directory containing index.html directly.                                                                 |
+| `telos deploy [PATH] --kind service --health-path /health` | Deploy a Node.js or Python HTTP service with a health endpoint that returns 2xx or 3xx.                                                                                                   |
+| `telos deploy [PATH] --postgres --storage`                 | Request either or both managed resources for a production service. The owner can inspect the plan with --dry-run. Resources are reused on subsequent deploys and may incur usage charges. |
+| `telos deploy resources --project PROJECT_ID --json`       | Show managed resource states and server environment variable names.                                                                                                                       |
+| `telos deploy now [--branch BRANCH]`                       | Deploy the production branch, or a preview of another branch.                                                                                                                             |
+| `telos deploy ls`                                          | List deployments with their status, branch and address.                                                                                                                                   |
+| `telos deploy logs DEPLOYMENT_ID [--follow]`               | Print the build output, following it until the build ends, then a service’s release state and runtime output.                                                                             |
+| `telos deploy rollback DEPLOYMENT_ID`                      | Make an earlier deployment production again. A service switches once it is healthy.                                                                                                       |
+| `telos deploy unpublish DEPLOYMENT_ID`                     | Take a deployment offline after confirmation.                                                                                                                                             |
+| `telos env ls\|set NAME VALUE\|rm NAME [--preview]`        | List, set or remove a service’s production variables, or preview ones with --preview. Values are never shown; a change applies from the next deployment.                                  |
 
 [Deployments](deployments.md)
 

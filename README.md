@@ -20,6 +20,18 @@ telos deploy . --json
 
 The first run may ask you to sign in and grant deployment permissions. No GitHub connection or Dockerfile is required. Services start with a temporary private link. The CLI checks the deployed URL before returning success unless you pass `--no-wait`. Static sites are public. Use `--dry-run` to review the upload before deploying. See the [deployment guide](skills/build-with-telos/references/docs/guides/deployments.md) for options and limits.
 
+### Managed app data
+
+For a local HTTP service in a workspace with managed data enabled, the owner can request Postgres, private S3 storage or both. Review the limits with a dry run before incurring usage charges.
+
+```sh
+telos deploy . --postgres --storage --dry-run --json
+telos deploy . --postgres --storage --json
+telos deploy resources --json
+```
+
+The next `telos deploy .` reuses the linked resources. Data persists after unpublishing. Keep runtime credentials on the server and review the [integration guide](skills/build-with-telos/references/docs/guides/deployments.md).
+
 ## Bundled skills
 
 The existing ZIP and harness installer provide two skills:

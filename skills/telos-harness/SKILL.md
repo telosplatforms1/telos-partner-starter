@@ -13,6 +13,8 @@ Help with the user's actual harness and requested task. For app development agai
 
 For a request to publish an app from a local folder, use the bundled `build-with-telos` deployment workflow. Run `telos deploy --dry-run --json` to inspect the upload and `telos deploy --json` to deploy directly without GitHub.
 
+For requested production app data, add `--postgres` or `--storage` to the local service dry run and authorized deployment. Follow the managed data steps in `build-with-telos`. Never collect provider credentials from the user or print runtime secrets. Omit the flags to reuse existing bindings on redeployment.
+
 ## Start with the active setup
 
 Identify the running harness/version, profile, effective configuration and Telos environment. An installed executable is not evidence of an active session. Check existing state before proposing setup; a working connection needs no reinstallation. Read only the relevant harness reference:
