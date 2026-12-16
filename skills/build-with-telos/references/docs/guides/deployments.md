@@ -15,6 +15,57 @@ In an AWS-enabled Telos environment, run telos deploy from your app folder. No G
 - The first upload creates a project and records a local link outside your source. Use --project PROJECT\_ID to target an empty or previously uploaded project on another machine. A repository-backed site cannot be overwritten by a local upload.
 - Limit each upload to 32 MiB compressed, 100 MiB of files and 10,000 files. Builds run in an isolated sandbox and may incur charges. Follow logs with the command included in the result. The CLI waits for the deployed URL to return 2xx or 3xx at the configured health path. Use --no-wait to queue only. A deployment\_edge\_timeout means the release is active but the URL has not passed yet. Inspect the logs before retrying.
 
+## Schedule cron and background jobs
+
+For a local HTTP service, implement a POST handler at /\_telos/jobs/NAME for each job. The project and billing owner can declare up to eight jobs with --job NAME or --cron "NAME=EXPRESSION". Both run on the current production service with its runtime credentials and compute limits. No external scheduler setup is required where jobs are enabled.
+
+ShellFlaskJavaScript
+
+```shell
+telos deploy . --job mail --cron 'digest=0 9 * * *' --timezone America/Toronto --dry-run --json
+telos deploy . --job mail --cron 'digest=0 9 * * *' --timezone America/Toronto --json
+echo '{"invoice":42}' | telos deploy run mail --key invoice-42 --input - --json
+telos deploy jobs --json
+```
+
+```flask
+import hmac, os
+from flask import abort, request
+
+@app.post("/_telos/jobs/mail")
+@app.post("/_telos/jobs/digest")
+def job():
+    secret = os.getenv("TELOS_JOB_SECRET")
+    supplied = request.headers.get("x-telos-job-secret", "")
+    if not secret or not hmac.compare_digest(secret.encode(), supplied.encode()):
+        abort(403)
+    event = request.get_json()
+    # Implement this with a unique run ID or an idempotent downstream API.
+    process_once(event["id"], event["name"], event["payload"])
+    return "", 204
+```
+
+```javascript
+// Call this from trusted server code after authorizing the user.
+const response = await fetch(process.env.TELOS_JOBS_URL, {
+  method: "POST", redirect: "error",
+  headers: {
+    "Content-Type": "application/json",
+    Authorization: "Bearer " + process.env.TELOS_JOBS_TOKEN
+  },
+  body: JSON.stringify({ name: "mail", key: "invoice-42", payload: { invoice: 42 } })
+})
+if (!response.ok) throw new Error("Could not queue mail")
+const run = await response.json()
+```
+
+- Reject requests when TELOS\_JOB\_SECRET is absent or the x-telos-job-secret header does not match it. Keep the secret on the server. Return 2xx only after committing the work. Use the stable run id to deduplicate effects across retries.
+- Use five numeric cron fields and an IANA timezone (default UTC). A repeated local minute runs once. Missing minutes are skipped, including during downtime. With --overlap skip a pending run skips the next slot. Choose --overlap queue to wait. Jobs run one at a time per app.
+- One --job or --cron flag replaces the whole plan. Repeat the flags for every job you want to keep. Omit all job flags to reuse the live plan. Use --clear-jobs to remove it. A rollback restores the older plan. Pending jobs target the current handler and fail if it is removed.
+- Use telos deploy run with a stable --key and optional --input FILE or --input - for a JSON object. From server code, POST name, key and payload as JSON to TELOS\_JOBS\_URL with a bearer TELOS\_JOBS\_TOKEN. Never expose either job credential to browsers.
+- Keep each attempt under 30 seconds. Use a sandbox for continuous processes. New runs including overlap skips are limited to 100 per billing owner per UTC day. Extra schedules are skipped at the limit. Each attempt uses compute. Set --retries from 0 to 3 (default 2). Failures retry after 15, 30 and 60 seconds as needed.
+- Use a short event key with letters, numbers, dots, underscores, colons or hyphens. Keep payloads under 8 KiB. Use telos deploy jobs --json for the last 50 runs, attempts, failure codes and daily limit status. Completed runs and deduplication keys expire after seven days.
+
 ## Add Postgres and private file storage
 
 Where enabled, run telos deploy . --postgres --storage --json as the project and billing owner. Use either flag alone or both together. Add --dry-run to inspect runtime variables before uploading. This applies to production services deployed from a folder. A static frontend should call its backend for data.

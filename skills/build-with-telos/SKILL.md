@@ -21,6 +21,12 @@ For a request to deploy the user’s code, use [Deployments](references/docs/gui
 2. Run `telos deploy --json` in that folder. Use --project for an explicit target, --health-path for a service that needs one, or --output-dir for a custom static build. Only enable --public when public service access was requested. Respect the selected workspace and preserve private links as credentials.
 3. Report the URL and visibility from an active deployment. If a job is pending or fails, inspect its logs_command with the returned IDs before resubmitting. A private link lasts 30 minutes. For a linked repository use `telos deploy now --project PROJECT_ID` instead.
 
+### Schedule work or run a background job
+
+Read [the deployment guide](references/docs/guides/deployments.md) for handler examples. Implement POST /_telos/jobs/NAME, reject missing or incorrect x-telos-job-secret against TELOS_JOB_SECRET, and deduplicate external effects by event.id. Keep work under 30 seconds. Use a sandbox for a continuous worker.
+
+Check `telos deploy jobs --json` before changing a linked app. Inspect `telos deploy . --job mail --cron 'digest=0 9 * * *' --timezone America/Toronto --dry-run --json`. Include all intended jobs because flags replace the plan. Omit flags to preserve it. Explain recurring usage, timezone, retries and the shared daily quota before deploying. After the authorized deployment verify run history. Enqueue only requested effects with `telos deploy run mail --key EVENT_ID --input - --json`. Reuse the same key on retries.
+
 ### Provision app data
 
 For a local HTTP service that needs persistent data, run `telos deploy . --postgres --storage --dry-run --json` with only the requested flags. Explain that provider usage can continue after unpublishing. When authorized, remove --dry-run to provision and deploy in one command. The project and billing owner requests new resources. Use the same link or --project on later uploads. Do not replace an existing DATABASE_URL or run destructive migrations.

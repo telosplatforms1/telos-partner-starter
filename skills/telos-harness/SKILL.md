@@ -15,6 +15,8 @@ For a request to publish an app from a local folder, use the bundled `build-with
 
 For requested production app data, add `--postgres` or `--storage` to the local service dry run and authorized deployment. Follow the managed data steps in `build-with-telos`. Never collect provider credentials from the user or print runtime secrets. Omit the flags to reuse existing bindings on redeployment.
 
+For short cron and background work, use the build-with-telos job instructions. Check `telos deploy jobs --json` in the linked folder and preview the complete plan with `--dry-run`. Job flags replace the plan. Keep handler secrets server-side and use stable event keys for retries.
+
 ## Start with the active setup
 
 Identify the running harness/version, profile, effective configuration and Telos environment. An installed executable is not evidence of an active session. Check existing state before proposing setup; a working connection needs no reinstallation. Read only the relevant harness reference:

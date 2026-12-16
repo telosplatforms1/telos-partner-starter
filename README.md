@@ -32,6 +32,21 @@ telos deploy resources --json
 
 The next `telos deploy .` reuses the linked resources. Data persists after unpublishing. Keep runtime credentials on the server and review the [integration guide](skills/build-with-telos/references/docs/guides/deployments.md).
 
+### Cron and background jobs
+
+Deploy scheduled and queued handlers as part of a local HTTP service. No GitHub repository, Dockerfile or separate scheduler setup is required in an enabled workspace.
+
+```sh
+telos deploy . --job mail --cron 'digest=0 9 * * *' --timezone America/Toronto --dry-run --json
+telos deploy . --job mail --cron 'digest=0 9 * * *' --timezone America/Toronto --json
+telos deploy run mail --key example-42 --json
+telos deploy jobs --json
+```
+
+Implement authenticated POST handlers under `/_telos/jobs/NAME` before deploying. Reject missing or mismatched job secrets. Use the run ID to deduplicate effects. Specifying jobs replaces the entire plan. Omit job flags to reuse it or use `--clear-jobs` to remove it.
+
+The starter limit is 100 new runs per billing owner per UTC day. Each attempt uses compute and can last up to 30 seconds. Retries use the same run ID. Check the [agent guide](skills/build-with-telos/references/docs/guides/deployments.md) for examples, retries and overlap behavior.
+
 ## Bundled skills
 
 The existing ZIP and harness installer provide two skills:
