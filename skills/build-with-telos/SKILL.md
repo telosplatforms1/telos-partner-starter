@@ -4,7 +4,7 @@ description: Deploy local folders and full-stack apps to Telos from a coding age
 license: MIT
 metadata:
   author: Telos
-  version: "0.11.0"
+  version: "0.12.0"
 ---
 
 # Build with Telos
@@ -33,7 +33,7 @@ Start with `telos domains check app.example.com --json`, even before deploying. 
 
 As project owner, from the deployed folder run `telos domains connect app.example.com --json` with the requested hostname. Use `--project ID` outside the folder. Keep the returned ownership TXT and set the CNAME with proxying off. For a flattened record or apex, use ALIAS/ANAME plus the conditional TXT. Never replace existing traffic without approval. DNS must point to CloudFront before SSL issuance, so a live migration can have downtime.
 
-Run `telos domains verify --wait --json`. On timeout inspect status and the DNS records. Report the URL only when both `https_verified` and `serving` are true. Never enable public access implicitly. Pending claims expire after 72 hours. Only on explicit request use `telos domains remove app.example.com --yes --wait` and clean up DNS separately.
+Run `telos domains verify --wait --json`. On timeout inspect status and the DNS records. Report the URL only when `reachable` is true. Check `http_status` and `deployment_id`. The CLI probes the public HTTPS health path and retries stale routes without following redirects. A TLS certificate alone cannot confirm readiness. Removal waits for cleanup of the unused managed certificate. Never enable public access implicitly. Pending claims expire after 72 hours. Only on explicit request use `telos domains remove app.example.com --yes --wait` and clean up DNS separately.
 
 ### Provision app data
 

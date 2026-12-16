@@ -4,7 +4,7 @@ description: Set up or use Telos in a coding agent, open a hosted harness, switc
 license: MIT
 metadata:
   author: Telos
-  version: "1.4.0"
+  version: "1.5.0"
 ---
 
 # Telos in your coding agent
@@ -15,7 +15,7 @@ For a request to publish an app from a local folder, use the bundled `build-with
 
 For requested production app data, add `--postgres` or `--storage` to the local service dry run and authorized deployment. Follow the managed data steps in `build-with-telos`. Never collect provider credentials from the user or print runtime secrets. Omit the flags to reuse existing bindings on redeployment.
 
-For custom domains use the bundled `build-with-telos` DNS instructions. Run `telos domains check HOST --json` and review DNS conflicts before `telos domains connect HOST --json` in the linked folder and `telos domains verify --wait --json` after DNS is set. Check `serving` before sharing a URL.
+For custom domains use the bundled `build-with-telos` DNS instructions. Run `telos domains check HOST --json` and review DNS conflicts before `telos domains connect HOST --json` in the linked folder and `telos domains verify --wait --json` after DNS is set. Check `reachable` and `http_status` before sharing a URL.
 
 For short cron and background work, use the build-with-telos job instructions. Check `telos deploy jobs --json` in the linked folder and preview the complete plan with `--dry-run`. Job flags replace the plan. Keep handler secrets server-side and use stable event keys for retries.
 

@@ -61,6 +61,12 @@ telos domains status --json
 
 The CLI checks Telos claims, DNS conflicts and registration signals. Unknown registration results do not establish purchase availability. Existing traffic needs review before cutover. Telos never buys a domain or edits your DNS. Use the returned ownership TXT and routing instructions. A private service stays private. Check both `https_verified` and `serving` before sharing a URL.
 
+### Wait for the app over HTTPS
+
+`telos domains verify --wait --json` now checks the expected public release on the service health path or static root. It retries missing edge routes and reports `reachable`, `http_status`, `health_path` and `deployment_id`. The CLI sends no account credential and does not follow redirects. A private app stays private.
+
+`telos domains remove HOST --yes --wait` waits for the backend to detach the tenant and confirm removal of its unused managed certificate. DNS records remain under your control.
+
 ## Bundled skills
 
 The existing ZIP and harness installer provide two skills:
