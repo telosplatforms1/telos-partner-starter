@@ -4,7 +4,7 @@ description: Deploy local folders and full-stack apps to Telos from a coding age
 license: MIT
 metadata:
   author: Telos
-  version: "0.9.0"
+  version: "0.11.0"
 ---
 
 # Build with Telos
@@ -26,6 +26,14 @@ For a request to deploy the user’s code, use [Deployments](references/docs/gui
 Read [the deployment guide](references/docs/guides/deployments.md) for handler examples. Implement POST /_telos/jobs/NAME, reject missing or incorrect x-telos-job-secret against TELOS_JOB_SECRET, and deduplicate external effects by event.id. Keep work under 30 seconds. Use a sandbox for a continuous worker.
 
 Check `telos deploy jobs --json` before changing a linked app. Inspect `telos deploy . --job mail --cron 'digest=0 9 * * *' --timezone America/Toronto --dry-run --json`. Include all intended jobs because flags replace the plan. Omit flags to preserve it. Explain recurring usage, timezone, retries and the shared daily quota before deploying. After the authorized deployment verify run history. Enqueue only requested effects with `telos deploy run mail --key EVENT_ID --input - --json`. Reuse the same key on retries.
+
+### Connect a custom domain
+
+Start with `telos domains check app.example.com --json`, even before deploying. Read `next_action`, `registration_domain` and `dns.conflicts`. Null means unknown. A free Telos hostname does not imply the domain is for sale. Never buy a domain based on this check. Preserve existing DNS, especially email records. For incomplete DNS, retry. Only after explicit approval for a conflicting hostname, use `--allow-dns-conflict` to reserve it without editing DNS.
+
+As project owner, from the deployed folder run `telos domains connect app.example.com --json` with the requested hostname. Use `--project ID` outside the folder. Keep the returned ownership TXT and set the CNAME with proxying off. For a flattened record or apex, use ALIAS/ANAME plus the conditional TXT. Never replace existing traffic without approval. DNS must point to CloudFront before SSL issuance, so a live migration can have downtime.
+
+Run `telos domains verify --wait --json`. On timeout inspect status and the DNS records. Report the URL only when both `https_verified` and `serving` are true. Never enable public access implicitly. Pending claims expire after 72 hours. Only on explicit request use `telos domains remove app.example.com --yes --wait` and clean up DNS separately.
 
 ### Provision app data
 

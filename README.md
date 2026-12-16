@@ -47,6 +47,20 @@ Implement authenticated POST handlers under `/_telos/jobs/NAME` before deploying
 
 The starter limit is 100 new runs per billing owner per UTC day. Each attempt uses compute and can last up to 30 seconds. Retries use the same run ID. Check the [agent guide](skills/build-with-telos/references/docs/guides/deployments.md) for examples, retries and overlap behavior.
 
+### Custom domains
+
+Check a hostname before deployment, then connect it from the linked folder on an enabled AWS project.
+
+```sh
+telos domains check app.example.com --json
+telos domains connect app.example.com --json
+# Publish the returned DNS records at your provider.
+telos domains verify --wait --json
+telos domains status --json
+```
+
+The CLI checks Telos claims, DNS conflicts and registration signals. Unknown registration results do not establish purchase availability. Existing traffic needs review before cutover. Telos never buys a domain or edits your DNS. Use the returned ownership TXT and routing instructions. A private service stays private. Check both `https_verified` and `serving` before sharing a URL.
+
 ## Bundled skills
 
 The existing ZIP and harness installer provide two skills:

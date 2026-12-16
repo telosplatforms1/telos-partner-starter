@@ -83,7 +83,7 @@ When Deployments shows AWS hosting, link the repository under Integrations. Sele
 - Node.js 22 apps need package.json and a start script or server.js. Existing Next.js configurations need standalone output. Python 3.13 apps need requirements.txt and a Django WSGI module, Flask app.py or an explicit start command.
 - Listen on 0.0.0.0 using PORT. Choose a path that returns 2xx or 3xx for the health check. Telos checks it three times before switching. Wait for the URL to propagate after publishing or changing access.
 - Requests have a 30 second timeout. Use direct uploads for files larger than 1 MiB. Send DELETE and OPTIONS without a body. Choose Sandbox hosting for long-running processes, WebSockets or persistent local files.
-- Use the assigned host. Custom domains are available only on VM hosting. New service deployments start private until an admin enables public access.
+- Use the assigned host or connect a custom domain where enabled. New service deployments start private until an admin enables public access.
 
 ## Monitor estimated AWS usage
 
@@ -126,9 +126,9 @@ Set variables for production and for previews in the Deployments tab or with tel
 
 A service starts private. Project contributors open a running release with Open private link in its logs, a link that works for 30 minutes and replaces the previous one. A company admin turns on public access once per project; from then on every deployment answers at its public host name. Turning it off removes the public hosts after routing changes propagate.
 
-## Custom domain on VM hosting
+## Connect a custom domain with automatic HTTPS
 
-Add your own domain, such as api.example.com, under Domain in the Deployments tab. Telos shows two DNS records to add at your DNS provider: a TXT record at \_telos-site.\<your domain> with the value shown, and a CNAME from your domain to the host shown. Choose Check DNS once they are in place. When both records are found, the domain serves whatever the site serves: it moves with every production deployment and rollback, and HTTPS is issued for it within a few minutes. A service’s domain answers only while public access is on. Changing or removing the domain stops the old one serving at once; a new domain needs its own records.
+Run telos domains check app.example.com --json before deployment. Check next\_action and dns.conflicts. An unknown registration status is not an offer to sell the domain. From your linked folder, run telos domains connect app.example.com --json as project owner, or use Domain in Deployments. For AWS hosting, keep the \_telos-site TXT and point the CNAME to the returned target with DNS proxying off. For an apex use ALIAS or ANAME and add the \_cf-challenge TXT. Avoid interrupting existing traffic. CloudFront needs DNS pointed at it before it issues SSL. Run telos domains verify --wait --json and inspect https\_verified and serving separately. Check progress with telos domains status --json. Private services stay private. The hostname follows production and rollback automatically. Remove it with telos domains remove app.example.com --yes --wait before connecting another. Clean up DNS after removal. Pending claims expire after 72 hours.
 
 ## Logs
 
