@@ -17,6 +17,8 @@ To diagnose a deployed app, start with `telos errors --since 1h --json` in its l
 
 For a request to publish an app from a local folder, use the bundled `build-with-telos` deployment workflow. Run `telos deploy --dry-run --json` to inspect the upload and `telos deploy --json` to deploy directly without GitHub.
 
+For performance, preview `telos deploy . --optimize-images --dry-run --json` in a static output folder or stock Next.js app. Inspect `plan.delivery` and check layout before shipping. Use `--isr` for writable Next.js regeneration per instance, with no global invalidation guarantee. Use `--incremental` for eligible standard compiler builds. Verify a safe public asset with `telos deploy delivery --path /asset.js --json`.
+
 In a linked app, run `telos deploy usage --json` for delayed shadow estimates and `telos deploy traffic --json` for response counts and rules. With explicit owner approval use `telos deploy budget --monthly-usd 15 --yes` for a project stop or `telos deploy protect --yes` for scanner and sensitive path filters. Stops may overshoot. Never use `--owner` without approval for every owned site.
 
 For Vite + FastAPI or Next.js, review the plan with `telos deploy . --dry-run --json`. Follow build-with-telos for --preview, --staging, --resume, owner traffic rules and gradual rollout. Keep preview credentials separate. Use `telos deploy mcp` for the folder-scoped stdio tool. Only enable --allow-write with approval.
