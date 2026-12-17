@@ -113,11 +113,20 @@ Where enabled, run telos deploy . --postgres --storage --json as the project and
 
 When Deployments shows AWS hosting, link the repository under Integrations. Select Static site for a folder containing index.html or Backend service for an HTTP app. Choose a host name and branch, save settings and select Deploy. Static builds use private S3 storage behind CloudFront. Services run on Lambda without a Dockerfile.
 
-- Agents can check GET /api/projects/{project\_id}/site/capabilities before setup. When aws is true, use kind static or service. A service runs on demand automatically.
+- Agents can check GET /api/projects/{project\_id}/site/capabilities before setup. enabled says whether deployments are open to you. When aws is true, use kind static or service. A service runs on demand automatically.
 - Node.js 22 apps need package.json and a start script or server.js. Existing Next.js configurations need standalone output. Python 3.13 apps need requirements.txt and a Django WSGI module, Flask app.py or an explicit start command.
 - Listen on 0.0.0.0 using PORT. Choose a path that returns 2xx or 3xx for the health check. Telos checks it three times before switching. Wait for the URL to propagate after publishing or changing access.
 - Requests have a 30 second timeout. Use direct uploads for files larger than 1 MiB. Send DELETE and OPTIONS without a body. Choose Sandbox hosting for long-running processes, WebSockets or persistent local files.
 - Use the assigned host or connect a custom domain where enabled. New service deployments start private until an admin enables public access.
+
+## Plan an open-source repository
+
+Ask your coding agent, with the Build with Telos skill, to plan an open-source repository for Telos. The agent reads the repository, checks what your Telos environment can host and shows a deploy plan before anything is created. Anything Telos cannot host yet is listed as unsupported, with the reason.
+
+- The plan lists each part of the app: web servers, static frontends, background workers and scheduled jobs, with the files that show it. It also lists the services the app needs, its environment variables (names only) and its migration or setup commands.
+- Each part maps to a static site or a backend service. A project hosts one site, so an app with several deployable parts needs one project per part.
+- Services that Telos provisions are listed under managed\_services in GET /api/projects/site/capabilities, which needs no project, or the same path under a project. Today that list is empty, so a database, cache, queue, email provider or search engine is reported as unsupported. Background workers and scheduled jobs are unsupported too. An app can still deploy when it can run without them or reach a service you provide.
+- Nothing is created from a plan until you approve it. The agent then deploys with the steps above.
 
 ## Monitor estimated AWS usage
 
