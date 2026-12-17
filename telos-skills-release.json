@@ -1,5 +1,5 @@
 {
-  "version": "1.12.0",
+  "version": "1.13.0",
   "skills": [
     "build-with-telos",
     "telos-harness"
@@ -638,6 +638,48 @@
         "build-with-telos/references/ui-kit.md": "cb1f824e719ff04b8a9a2e494a7ae3bdc6235bfde63ef437e1912aa29ce9be07",
         "build-with-telos/scripts/prepare-design-system-preview.mjs": "ec098fc19968e4e148a2f3bfbda87e6503ed8bbb0f26dc42955cc150596886df",
         "build-with-telos/SKILL.md": "6c199e02bff082f56fd6e9548af7e31b2c2b41bb308a9b03a992596f8f3a541e"
+      },
+      {
+        "build-with-telos/agents/openai.yaml": "df39519a397120033cfdbc96f4ce81267da4a9750386d73b4e6b338bbf4a159b",
+        "build-with-telos/LICENSE": "cff923126270e3b06c023154c053cce80ea7bad7d4f770a09b5d5d4a3d73da9a",
+        "build-with-telos/references/authentication.md": "5229440c3a17598c8f16ce776146b0571e6530fb8102388d8eef7711784ee1ba",
+        "build-with-telos/references/chat-and-context.md": "e4ff499824b531a4e6e00cb6c9c57bc1e1762c5977e18e40bbd3dc7f1901ee89",
+        "build-with-telos/references/dedicated-gpus.md": "90a4598a345c6665d190ea8a4e4b049279aae6c3e2aa033e99b165ea2dedb25a",
+        "build-with-telos/references/docs/developers/chat.md": "6062564f222ee96621acf46f4cb5b93b6b1e5136ea96bfedbc490d7ddfcbf57d",
+        "build-with-telos/references/docs/developers/production.md": "d885403adb237a97c812a7e2daa84aa103a39547e488e63a5a5752214a3f8ad5",
+        "build-with-telos/references/docs/developers/sessions.md": "5b26e43a3e44c86d822911f9d5cda87927f3b4f048dd95c1fb82e6a90df6dcf1",
+        "build-with-telos/references/docs/developers/users.md": "87462cd6516fce8d18fa57c848f65575e38b9b7293cb890966896a8bad241f02",
+        "build-with-telos/references/docs/guides/account-security.md": "611969a3e39f426b7abbcb3fb61ea623ed56101aebcb8589fa9b0e952b8cc096",
+        "build-with-telos/references/docs/guides/api-usage.md": "7cf7126a32b009f6616eea8ee0f8ab6e9b0a3123b06d92d530027b5526202463",
+        "build-with-telos/references/docs/guides/assistant-api.md": "2f81cd21eae9564d0630d26a028d2ef073680d51de29fdc398e9a2a6d2d9f837",
+        "build-with-telos/references/docs/guides/authentication.md": "43412ce369be560c5c4ccdd61bb5495f6dd52439eab011d6088cd676dd8b4eb7",
+        "build-with-telos/references/docs/guides/billing.md": "683209d5ad586d5495a82b9dce243dd93f342540ebd46d8536c72893bb6635b8",
+        "build-with-telos/references/docs/guides/ci.md": "d2537b21df93da04d6fb410180b8701dd6b25be4e5f0d11f41f0c9795462197b",
+        "build-with-telos/references/docs/guides/cli-reference.md": "8ad23da698534c82aff8a72be6ac7398825f59ef4704f6ae1a39a495f64bfe05",
+        "build-with-telos/references/docs/guides/companies.md": "3b39725948f23ab907175063604425685ff6793ca749175148923ee7fca91782",
+        "build-with-telos/references/docs/guides/deployments.md": "113a7c93ad8d91b5180c997399243c7ef5250ebee50ed61a3ea0e7f2c61f537b",
+        "build-with-telos/references/docs/guides/evals.md": "16c3db1dc38f4c61527b9741bc58903efbc4e5192eb6c1a152c68875a3dd19f7",
+        "build-with-telos/references/docs/guides/faq.md": "010e6a5d47f41fbe2b381a2edd424929e274b5902b34f22e079cd99a875d882b",
+        "build-with-telos/references/docs/guides/inference-api.md": "b18cb978f3490e00fe757d7dcc7c326b29091e2ebc1dabea0d9329ff5b1f28a5",
+        "build-with-telos/references/docs/guides/integrations.md": "3a04d22b10db9fd97b29410a986b2833f129c92cf9b04a439a85d455400469ad",
+        "build-with-telos/references/docs/guides/mcp-gateway.md": "e7206ab65d53da07ecbda4775e2dd58a75f227c0ff0b3d3305aa7dc93ed08ed7",
+        "build-with-telos/references/docs/guides/model-catalog-api.md": "97b9bfac4a39a6c491843693b928e95c76de4494386ffde774adf6f842dfeede",
+        "build-with-telos/references/docs/guides/models.md": "8bcf721f60b6e8c91ffd089fbe0381e3cb7c8a9439b4f9d0a8edf87476210964",
+        "build-with-telos/references/docs/guides/overview.md": "4b77a5f333b28da6151017e03e7956d5e9b0a0482ebf9b0b60570a57437baba1",
+        "build-with-telos/references/docs/guides/partner-mcp-import.md": "618c783ae8d18cd47d989784c5b91e62d188cf23afaef5cab41bb12c0873c051",
+        "build-with-telos/references/docs/guides/principles.md": "980900a05dcd1cb07248ae11556cbce5e144b4c1debcaf5d69a73793105f65fe",
+        "build-with-telos/references/docs/guides/quickstart.md": "03477db176899653fc8962c88bad4e053c53a0b4eee82ca59022053d5aed2e6a",
+        "build-with-telos/references/docs/guides/sandbox-api.md": "b7715267d62594114c55aac8787f71129d89e1151e4d3f38bd35290893794216",
+        "build-with-telos/references/docs/guides/sandboxes.md": "8327178cdd3ead31309cb331838190fd24f4da7455c0857344aea73c32ef60c4",
+        "build-with-telos/references/docs/guides/visibility.md": "dc11d9b521d38a1555bb78587f5dcda330ea9a96ca58cf419a2693c884bc6ea6",
+        "build-with-telos/references/docs/index.md": "df656e4c771483ba6703f0f456b3d7a22cc8ad6a9c6c4c8989f713b42bd7bdc8",
+        "build-with-telos/references/migrate-existing-chat.md": "432284ae5bcee164d29e715dbd4f0ba6a27b4ece73e96c235ddd307656761dff",
+        "build-with-telos/references/partner-apis.md": "a0feeee05a3a77553ad9d4f883d6dc1d1c469a0f09199671b4f8fe473b9e2257",
+        "build-with-telos/references/stream-control.mjs": "d31d8670cdae59c526891d81775ea8a86af02907b08fbc8a2baca2f2ca9bc5a6",
+        "build-with-telos/references/streaming.md": "0ae22c1c4ccd67561ac739c122a08bcaed19f3c1c8f0a439e4179f2833f7e843",
+        "build-with-telos/references/ui-kit.md": "cb1f824e719ff04b8a9a2e494a7ae3bdc6235bfde63ef437e1912aa29ce9be07",
+        "build-with-telos/scripts/prepare-design-system-preview.mjs": "ec098fc19968e4e148a2f3bfbda87e6503ed8bbb0f26dc42955cc150596886df",
+        "build-with-telos/SKILL.md": "effbcb5f593b71444c71502cb87b0579fc433a310065740bc6d7608c2e670500"
       }
     ],
     "telos-harness": [
@@ -884,6 +926,22 @@
         "telos-harness/references/pi.md": "9009b772b9f110cc655d65eb1683fd21e218563dfab6530934a26d9dc3bb8948",
         "telos-harness/references/switching.md": "08a3058c13a857fb6c77d334c8b487747381994b0c13faaa8efe92d23adfa23b",
         "telos-harness/SKILL.md": "e5304de4f50c809ecc2e31dfb1b2e07effb8ca2b306d35014e0c34c366921ac1"
+      },
+      {
+        "telos-harness/agents/openai.yaml": "799acfc66f1eee085ee531a0c39b3fdf6d3a84f19e9da6bc437c639180b65af5",
+        "telos-harness/assets/opencode-command.md": "1e431a5bfbd1a554d391c2dcf04ecd342494a81b79ee0e447907224124dc2c85",
+        "telos-harness/LICENSE": "cff923126270e3b06c023154c053cce80ea7bad7d4f770a09b5d5d4a3d73da9a",
+        "telos-harness/references/aider.md": "a44b4ad146fd9bbc14527dba4839bd7c85f2d33b095bd71cb3c33b20b6ba72d7",
+        "telos-harness/references/claude.md": "17b39e57cfcc524cab9511daf2a098be893de1d57c7c76eccdb2f60e56269ae5",
+        "telos-harness/references/codex.md": "516f6461172d89fdb833d1fb6447c73367fa16de6304f8d551eddc5cf7cbe851",
+        "telos-harness/references/hermes.md": "7ac162866f8abd4db2cdcf778c469508240feec94a4d7827cb639e7e08fcd88a",
+        "telos-harness/references/memory-sources.md": "4e2c5897027d8098d299777a432aec2392598c978b35733b01132b53862c1ba1",
+        "telos-harness/references/memory.md": "c82956d654ea31761ffdead59337d1d2ccceb11d3791e00e415c92c36d9be60f",
+        "telos-harness/references/openclaw.md": "873d5e5da095f0dbc69c2c84f08f7748c57788f45d656f375eed352cbc229735",
+        "telos-harness/references/opencode.md": "16028358d17bac855afb6a7a8e9ec9b5373f5291b8fd47a39b19c92eb8199a18",
+        "telos-harness/references/pi.md": "9009b772b9f110cc655d65eb1683fd21e218563dfab6530934a26d9dc3bb8948",
+        "telos-harness/references/switching.md": "08a3058c13a857fb6c77d334c8b487747381994b0c13faaa8efe92d23adfa23b",
+        "telos-harness/SKILL.md": "0dd8bf1b1db0faded851ace9ae969bfb940846ae8959cd8a14d8a4b553b1127a"
       }
     ]
   }
