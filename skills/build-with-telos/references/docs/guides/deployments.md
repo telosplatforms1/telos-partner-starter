@@ -31,6 +31,7 @@ telos deploy status --json
 ```
 
 - Inspect selected files and inferred environment names. The example estimate covers requests, transfer and compute. Set missing server variables before relying on the release. Add --postgres only when authorized. Use --resume after a disconnect with the same source and options.
+- Wait for reachable=true before sharing a release. Public AWS checks require a successful HTTPS response stamped by CloudFront with the requested deployment ID. After a miss, the CLI samples local edge addresses while the route propagates. Other regions and pinned browser sessions can still serve an earlier release. Use telos deploy verify --json to retry without rebuilding. With --no-wait, use --resume to finish the checks.
 - Use --staging for a separate project. Use --preview on an existing local service to test a candidate with preview secrets. Preview deployments omit managed production data and jobs. The preview uses the baseline health path. Treat a private URL as a password. Sharing or verifying privately replaces the previous link.
 - Owners can hold a public AWS service at a fixed percentage after its production health check. Use 0 to cancel and 100 to promote. The candidate runs with production credentials. Ensure database changes work with both releases. Deployments with traffic controls require operator enablement.
 - For agent access run telos deploy mcp in the app folder. The stdio server supports plan, deploy, status, verify, logs and rollback. Enable --allow-write only when authorized. Verification can rotate a private link.
